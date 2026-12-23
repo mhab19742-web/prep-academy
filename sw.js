@@ -1,10 +1,10 @@
-const CACHE = 'mzakra-prep-v3';
+const CACHE = 'mzakra-prep-v4';
 const ASSETS = ['./', './index.html', './app.js', './styles.css', './manifest.webmanifest',
   './g1a.js', './g1b.js', './g2a.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js',
   './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
-    .then(c => Promise.all(ASSETS.map(u => c.add(u).catch(() => {}))))
+    .then(c => Promise.all(ASSETS.map(u => c.add(new Request(u, {cache: 'no-cache'})).catch(() => {}))))
     .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
@@ -12,13 +12,21 @@ self.addEventListener('activate', e => {
     .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+// network first (with revalidation) so content updates show up, cache as offline fallback
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const sameOrigin = new URL(e.request.url).origin === self.location.origin;
+  if (!sameOrigin) return;
   e.respondWith(
-    caches.match(e.request, {ignoreSearch: true}).then(hit => hit || fetch(e.request).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-      return res;
-    }).catch(() => caches.match('./index.html')))
+    fetch(new Request(e.request, {cache: 'no-cache'}))
+      .then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(e.request, {ignoreSearch: true})
+        .then(hit => hit || caches.match('./index.html')))
   );
 });
