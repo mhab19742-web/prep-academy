@@ -128,3 +128,24 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
 .modelans h3{margin:0 0 10px;color:#fca5a5;font-size:18px}
 .ansrow{padding:8px 0;border-bottom:1px dashed #2f2f36;font-size:15.5px;color:#e4e4e7}
 .ansrow:last-child{border-bottom:0}
+
+/* ==== تطوير الجوكࢪ الاكبࢪ: شريط أعلى + فوتر + تجميع المواد ==== */
+.devbar{background:#0a0a0b;padding:12px 14px 6px;text-align:center}
+.devline{font-weight:800;font-size:15px;letter-spacing:.6px;color:#f87171;text-shadow:0 1px 4px rgba(185,28,28,.55)}
+.foot{margin:28px 0 34px;padding:18px 16px;text-align:center;border-top:1px solid #27272a}
+.foot-name{font-weight:800;font-size:16px;color:#f4f4f5;letter-spacing:.3px}
+.foot-line{color:#a1a1aa;font-size:14px;margin:8px 0 10px;line-height:1.7}
+.foot-link{display:inline-block;background:#b91c1c;color:#fff;text-decoration:none;font-weight:700;
+  padding:10px 18px;border-radius:12px;font-size:15px}
+.foot-link:hover{background:#ef4444}
+.subjgroup{margin:18px 0 22px;background:#141417;border:1px solid #27272a;border-radius:16px;padding:14px}
+.subjh{font-size:16px;margin:0 0 10px;color:#f4f4f5}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.card.mini{padding:12px 14px;margin:0}
+.card.mini .mg{font-weight:700;font-size:15px;color:#f4f4f5}
+.card.mini .meta{font-size:13px;color:#a1a1aa;margin-top:4px}
+.gstrip{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}
+.gpill{background:#1c1c20;color:#e4e4e7;text-decoration:none;border:1px solid #27272a;border-radius:999px;
+  padding:7px 13px;font-size:13.5px;font-weight:600}
+.gpill.on{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.gpill.off{opacity:.4}
