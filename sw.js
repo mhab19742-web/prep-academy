@@ -1,12 +1,16 @@
-const CACHE = 'mzakra-prep-v1';
+const CACHE = 'mzakra-prep-v2';
 const ASSETS = ['./', './index.html', './app.js', './styles.css', './manifest.webmanifest',
   './g1a.js', './g1b.js', './g2a.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js',
   './icon-512.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS).catch(() => {})).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => Promise.all(ASSETS.map(u => c.add(u).catch(() => {}))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
