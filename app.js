@@ -29,7 +29,7 @@
   function header(title, sub, backHref) {
     return '<header class="top"><div class="inner">' +
       (backHref ? '<button class="back" onclick="location.hash=\'' + backHref + '\'">→ رجوع</button>' : '') +
-      '<div><div class="brand"><span class="logo">📚</span><span>' + esc(title) + '</span></div>' +
+      '<div><div class="brand"><span class="logo">📕</span><span class="brand-name">' + esc(title) + '</span></div>' +
       (sub ? '<div class="tag">' + esc(sub) + '</div>' : '') +
       '</div></div></header>';
   }
@@ -43,7 +43,7 @@
         '<div><h3>' + GRADE_TITLES[g] + '</h3><div class="meta">' + meta + '</div></div>' +
         '<span class="chev">‹</span></div></a>';
     }).join('');
-    app.innerHTML = header('مذاكرة إعدادي', 'شرح وملخصات وامتحانات نموذجية · ٣ صفوف × ٥ مواد') +
+    app.innerHTML = header('مهاب الجوكࢪ الاكبࢪ', 'مذاكرة إعدادي · شرح وملخصات وامتحانات · ٣ صفوف × ٥ مواد') +
       '<div class="wrap"><h1 class="page">اختار صفّك</h1>' +
       '<p class="sub">كل مادة فيها شرح مبسّط، أهم النقط، كويز سريع، وامتحان نموذجي بالإجابات.</p>' +
       '<div class="grid">' + cards + '</div>' +
@@ -212,7 +212,7 @@
     if (document.querySelector('.install')) return;
     var d = document.createElement('div');
     d.className = 'install';
-    d.innerHTML = '<span>ثبّت التطبيق على شاشتك الرئيسية عشان تفتحه بسرعة.</span><button id="inst">تثبيت</button><button class="x" id="instx">✕</button>';
+    d.innerHTML = '<span>ثبّت «مهاب الجوكࢪ الاكبࢪ» على شاشتك الرئيسية عشان تفتحه بسرعة.</span><button id="inst">تثبيت</button><button class="x" id="instx">✕</button>';
     document.body.appendChild(d);
     document.getElementById('inst').onclick = function () { d.remove(); deferred.prompt(); };
     document.getElementById('instx').onclick = function () { d.remove(); };
