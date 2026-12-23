@@ -1,7 +1,7 @@
-const CACHE = 'mzakra-prep-v4';
+const CACHE = 'mzakra-prep-v5';
 const ASSETS = ['./', './index.html', './app.js', './styles.css', './manifest.webmanifest',
   './g1a.js', './g1b.js', './g2a.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js',
-  './icon-512.png'];
+  './icon-red-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
     .then(c => Promise.all(ASSETS.map(u => c.add(new Request(u, {cache: 'no-cache'})).catch(() => {}))))
