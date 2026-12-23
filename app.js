@@ -79,11 +79,20 @@
         '<div class="meta">' + (l.quiz ? l.quiz.length : 0) + ' أسئلة كويز' + (isDone ? ' · ✅ تمت' : '') + '</div></div>' +
         '<span class="chev">‹</span></div></a>';
     }).join('');
-    var examCard = sb.exam ? '<h2 class="sec">📝 الامتحان النموذجي</h2><a class="card" href="#/' + g + '/' + s + '/exam"><div class="row">' +
-      '<div class="ico" style="background:#fff7ed;color:#b45309">📝</div>' +
-      '<div><h3 style="font-size:16.5px">' + esc(sb.exam.title) + '</h3>' +
-      '<div class="meta">' + sb.exam.questions.length + ' أسئلة · بالإجابات النموذجية</div></div>' +
-      '<span class="chev">‹</span></div></a>' : '';
+    var examCard = '';
+    if (sb.exams && sb.exams.length) {
+      examCard = '<h2 class="sec">📝 الامتحانات النموذجية</h2><a class="card" href="#/' + g + '/' + s + '/exam"><div class="row">' +
+        '<div class="ico" style="background:#fef2f2;color:#b91c1c">📝</div>' +
+        '<div><h3 style="font-size:16.5px">' + sb.exams.length + ' أوراق امتحان كاملة</h3>' +
+        '<div class="meta">بنفس شكل ورقة الوزارة · بالإجابة النموذجية</div></div>' +
+        '<span class="chev">‹</span></div></a>';
+    } else if (sb.exam) {
+      examCard = '<h2 class="sec">📝 الامتحان النموذجي</h2><a class="card" href="#/' + g + '/' + s + '/exam"><div class="row">' +
+        '<div class="ico" style="background:#fff7ed;color:#b45309">📝</div>' +
+        '<div><h3 style="font-size:16.5px">' + esc(sb.exam.title) + '</h3>' +
+        '<div class="meta">' + sb.exam.questions.length + ' أسئلة · بالإجابات النموذجية</div></div>' +
+        '<span class="chev">‹</span></div></a>';
+    }
     app.innerHTML = header(sb.name, GRADE_TITLES[g], '#/' + g) +
       '<div class="wrap"><h1 class="page">' + esc(sb.name) + '</h1>' +
       '<p class="sub">' + (sb.intro ? esc(sb.intro) : 'الدروس مرتبة زي المنهج. ذاكر الدرس، راجع أهم النقط، وجرّب الكويز.') + '</p>' +
@@ -145,6 +154,89 @@
     });
   }
 
+  function renderExamList(g, s) {
+    var sb = subj(g, s);
+    if (!sb || !sb.exams || !sb.exams.length) return renderExam(g, s);
+    var list = sb.exams.map(function (p, i) {
+      var mins = (p.header && (p.header["الزمن"] || p.header["Time"])) || '';
+      var marks = (p.header && (p.header["الدرجة الكلية"] || p.header["Total"])) || '';
+      return '<a class="card" href="#/' + g + '/' + s + '/exam/' + p.id + '"><div class="row">' +
+        '<div class="lesson-num">' + (i + 1) + '</div>' +
+        '<div><h3 style="font-size:16.5px">' + esc(p.title) + '</h3>' +
+        '<div class="meta">' + esc([marks, mins].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<span class="chev">‹</span></div></a>';
+    }).join('');
+    app.innerHTML = header('امتحانات ' + sb.name, GRADE_TITLES[g], '#/' + g + '/' + s) +
+      '<div class="wrap"><h1 class="page">أوراق الامتحان</h1>' +
+      '<p class="sub">كل ورقة بنفس ترتيب ورقة الوزارة: بيانات الورقة، ثم الأسئلة بالدرجات، وفي الآخر الإجابة النموذجية.</p>' +
+      '<div class="grid">' + list + '</div></div>';
+  }
+
+  function renderPaper(g, s, pid) {
+    var sb = subj(g, s), p = null;
+    if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
+    if (!p) { app.innerHTML = header('امتحان', '', '#/' + g + '/' + s + '/exam') + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
+    var head = p.header || {};
+    var rows = Object.keys(head).map(function (k) {
+      return '<tr><th>' + esc(k) + '</th><td>' + esc(head[k]) + '</td></tr>';
+    }).join('');
+    var body = '<div class="wrap">' +
+      '<div class="paperhead"><div class="paper-title">' + esc(p.title) + '</div>' +
+      '<table class="paper-table">' + rows + '</table></div>';
+    var answers = [];
+    p.sections.forEach(function (sec, si) {
+      body += '<div class="section"><div class="section-head"><span>' + esc(sec.name) + '</span>' +
+        (sec.marks ? '<span class="badge">' + esc(sec.marks) + '</span>' : '') + '</div>';
+      if (sec.passage) body += '<div class="passage">' + esc(sec.passage) + '</div>';
+      sec.items.forEach(function (it, ii) {
+        var n = (si + 1) + '.' + (ii + 1);
+        body += '<div class="q" data-q="' + si + '-' + ii + '"><div class="qt">' + n + ') ' + esc(it.q) + '</div>';
+        if (it.o) {
+          it.o.forEach(function (o, oi) { body += '<button class="opt" data-q="' + si + '-' + ii + '" data-o="' + oi + '">' + esc(o) + '</button>'; });
+          body += '<div class="why" hidden></div>';
+          answers.push({ n: n, a: it.o[it.a], why: it.why });
+        } else {
+          body += '<button class="reveal" data-rev="' + si + '-' + ii + '">اعرض الإجابة النموذجية</button>' +
+            '<div class="answer" hidden>' + esc(it.ans) + '</div>';
+          answers.push({ n: n, a: it.ans });
+        }
+        body += '</div>';
+      });
+      body += '</div>';
+    });
+    body += '<div class="modelans"><h3>الإجابة النموذجية</h3>' +
+      answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + esc(x.a) + (x.why ? ' — ' + esc(x.why) : '') + '</div>'; }).join('') +
+      '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div></div>';
+    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + '/' + s + '/exam') + body;
+
+    Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (btn) {
+      btn.addEventListener('click', function () {
+        var key = btn.dataset.q, oi = +btn.dataset.o;
+        var parts = key.split('-'), si = +parts[0], ii = +parts[1];
+        var it = p.sections[si].items[ii];
+        var box = app.querySelector('.q[data-q="' + key + '"]');
+        if (box.dataset.answered) return;
+        box.dataset.answered = '1';
+        Array.prototype.forEach.call(box.querySelectorAll('.opt'), function (b) {
+          b.disabled = true;
+          if (+b.dataset.o === it.a) b.classList.add('correct');
+          else if (+b.dataset.o === oi) b.classList.add('wrong');
+        });
+        var why = box.querySelector('.why');
+        why.hidden = false;
+        why.innerHTML = '<b>' + (oi === it.a ? 'صح ✅' : 'غلط ❌') + '</b> ' + esc(it.why || '');
+      });
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('.reveal'), function (btn) {
+      btn.addEventListener('click', function () {
+        var box = app.querySelector('.q[data-q="' + btn.dataset.rev + '"]');
+        var ans = box.querySelector('.answer');
+        ans.hidden = !ans.hidden;
+        btn.textContent = ans.hidden ? 'اعرض الإجابة النموذجية' : 'اخفي الإجابة';
+      });
+    });
+  }
+
   function renderExam(g, s) {
     var sb = subj(g, s);
     if (!sb || !sb.exam) { app.innerHTML = header('امتحان', '', '#/' + g + '/' + s) + '<div class="wrap"><div class="empty">الامتحان بيتجهز حالًا.</div></div>'; return; }
@@ -199,7 +291,8 @@
     if (!GRADE_TITLES[p[0]]) return renderHome();
     if (p.length === 1) return renderGrade(p[0]);
     if (p.length === 2) return renderSubject(p[0], p[1]);
-    if (p[2] === 'exam') return renderExam(p[0], p[1]);
+    if (p[2] === 'exam' && p[3]) return renderPaper(p[0], p[1], p[3]);
+    if (p[2] === 'exam') return renderExamList(p[0], p[1]);
     return renderLesson(p[0], p[1], p[2]);
   }
 
