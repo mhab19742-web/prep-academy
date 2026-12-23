@@ -1,4 +1,4 @@
-const CACHE = 'mzakra-prep-v2';
+const CACHE = 'mzakra-prep-v3';
 const ASSETS = ['./', './index.html', './app.js', './styles.css', './manifest.webmanifest',
   './g1a.js', './g1b.js', './g2a.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js',
   './icon-512.png'];
