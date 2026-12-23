@@ -34,6 +34,45 @@
       '</div></div></header>';
   }
 
+
+  var SUBJ_TITLES = { ar: 'اللغة العربية', en: 'English', st: 'الدراسات الاجتماعية', sc: 'العلوم', ma: 'الرياضيات' };
+  function gradeWord(g) { return g === 'g1' ? 'أولى' : g === 'g2' ? 'تانية' : 'تالتة'; }
+  function decorate() {
+    var bar = document.createElement('div');
+    bar.className = 'devbar';
+    bar.innerHTML = '<span class="devline">تطوير الجوكࢪ الاكبࢪ</span>';
+    app.insertBefore(bar, app.firstChild);
+    var f = document.createElement('footer');
+    f.className = 'foot';
+    f.innerHTML = '<div class="foot-name">مهاب الجوكࢪ الاكبࢪ</div>' +
+      '<p class="foot-line">لو محتاج مساعدة أو عندك سؤال، تعالى كلّمني على تليجرام.</p>' +
+      '<a class="foot-link" href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener">@MOHAB_EL_JOKER</a>';
+    app.appendChild(f);
+  }
+  function gradeStrip(g, s) {
+    var items = ['g1', 'g2', 'g3'].map(function (x) {
+      var sb = subj(x, s);
+      var label = gradeWord(x) + ' إعدادي';
+      if (!sb) return '<span class="gpill off">' + label + '</span>';
+      return '<a class="gpill' + (x === g ? ' on' : '') + '" href="#/' + x + '/' + s + '">' + label + '</a>';
+    }).join('');
+    return '<div class="gstrip">' + items + '</div>';
+  }
+  function subjGroups() {
+    return SUBJECTS.map(function (s) {
+      var cards = ['g1', 'g2', 'g3'].map(function (g) {
+        var sb = subj(g, s);
+        if (!sb) return '';
+        var ex = sb.exams ? sb.exams.length : (sb.exam ? 1 : 0);
+        return '<a class="card mini" href="#/' + g + '/' + s + '"><div class="mg">' + gradeWord(g) + ' إعدادي</div>' +
+          '<div class="meta">' + sb.lessons.length + ' درس · ' + (ex ? ex + ' ورق امتحان' : 'امتحان') + '</div></a>';
+      }).join('');
+      var first = subj('g1', s) || subj('g2', s) || subj('g3', s) || {};
+      return '<div class="subjgroup"><h3 class="subjh">' + (first.icon || '📘') + ' ' + SUBJ_TITLES[s] + '</h3>' +
+        '<div class="three">' + cards + '</div></div>';
+    }).join('');
+  }
+
   function renderHome() {
     var cards = ['g1', 'g2', 'g3'].map(function (g) {
       var total = lessonsCount(g), done = doneCount(g);
@@ -47,6 +86,9 @@
       '<div class="wrap"><h1 class="page">اختار صفّك</h1>' +
       '<p class="sub">كل مادة فيها شرح مبسّط، أهم النقط، كويز سريع، وامتحان نموذجي بالإجابات.</p>' +
       '<div class="grid">' + cards + '</div>' +
+      '<h2 class="sec">📚 المواد بالصفوف التلاتة</h2>' +
+      '<p class="sub">نفس المادة في الصفوف التلاتة جنب بعض: على الشاشة الكبيرة في صف واحد، وعلى الموبايل تحت بعض.</p>' +
+      subjGroups() +
       '<div class="note">التطبيق شغّال من غير نت بعد أول فتحة، وتقدر تثبّته على الموبايل من قائمة المتصفح.</div>' +
       '</div>';
   }
@@ -95,6 +137,7 @@
     }
     app.innerHTML = header(sb.name, GRADE_TITLES[g], '#/' + g) +
       '<div class="wrap"><h1 class="page">' + esc(sb.name) + '</h1>' +
+      gradeStrip(g, s) +
       '<p class="sub">' + (sb.intro ? esc(sb.intro) : 'الدروس مرتبة زي المنهج. ذاكر الدرس، راجع أهم النقط، وجرّب الكويز.') + '</p>' +
       '<div class="grid">' + list + '</div>' + examCard + '</div>';
   }
@@ -167,7 +210,7 @@
         '<span class="chev">‹</span></div></a>';
     }).join('');
     app.innerHTML = header('امتحانات ' + sb.name, GRADE_TITLES[g], '#/' + g + '/' + s) +
-      '<div class="wrap"><h1 class="page">أوراق الامتحان</h1>' +
+      '<div class="wrap"><h1 class="page">أوراق الامتحان</h1>' + gradeStrip(g, s) +
       '<p class="sub">كل ورقة بنفس ترتيب ورقة الوزارة: بيانات الورقة، ثم الأسئلة بالدرجات، وفي الآخر الإجابة النموذجية.</p>' +
       '<div class="grid">' + list + '</div></div>';
   }
@@ -287,13 +330,13 @@
     var h = (location.hash || '#/').replace(/^#\/?/, '');
     var p = h ? h.split('/') : [];
     window.scrollTo(0, 0);
-    if (p.length === 0 || !p[0]) return renderHome();
-    if (!GRADE_TITLES[p[0]]) return renderHome();
-    if (p.length === 1) return renderGrade(p[0]);
-    if (p.length === 2) return renderSubject(p[0], p[1]);
-    if (p[2] === 'exam' && p[3]) return renderPaper(p[0], p[1], p[3]);
-    if (p[2] === 'exam') return renderExamList(p[0], p[1]);
-    return renderLesson(p[0], p[1], p[2]);
+    if (p.length === 0 || !p[0] || !GRADE_TITLES[p[0]]) renderHome();
+    else if (p.length === 1) renderGrade(p[0]);
+    else if (p.length === 2) renderSubject(p[0], p[1]);
+    else if (p[2] === 'exam' && p[3]) renderPaper(p[0], p[1], p[3]);
+    else if (p[2] === 'exam') renderExamList(p[0], p[1]);
+    else renderLesson(p[0], p[1], p[2]);
+    decorate();
   }
 
   window.addEventListener('hashchange', route);
