@@ -115,3 +115,18 @@ footer.foot{text-align:center;color:#94a3b8;font-size:12.5px;padding:26px 0}
 
 .brand-name{font-weight:800;letter-spacing:.2px;text-shadow:0 1px 2px rgba(0,0,0,.18)}
 .brand .logo{background:rgba(255,255,255,.2)}
+
+.paperhead{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0 18px;box-shadow:var(--shadow)}
+.paper-title{font-weight:800;font-size:18px;color:#b91c1c;margin-bottom:10px;text-align:center}
+.paper-table{width:100%;border-collapse:collapse;font-size:15px}
+.paper-table th,.paper-table td{border:1px solid #f3d6d6;padding:7px 10px;text-align:right}
+.paper-table th{background:#fef2f2;color:#7f1d1d;width:38%;font-weight:600}
+.section{margin:22px 0}
+.section-head{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;color:#7f1d1d;
+  border-bottom:2px solid #fecaca;padding-bottom:6px;margin-bottom:10px}
+.passage{background:#fff;border:1px solid #f3d6d6;border-right:6px solid #b91c1c;border-radius:14px;
+  padding:14px 16px;margin:10px 0 6px;font-size:16px;line-height:2;box-shadow:var(--shadow)}
+.modelans{background:#fff;border:2px dashed #fca5a5;border-radius:18px;padding:14px 16px;margin:26px 0}
+.modelans h3{margin:0 0 10px;color:#b91c1c;font-size:18px}
+.ansrow{padding:8px 0;border-bottom:1px dashed #f3d6d6;font-size:15.5px}
+.ansrow:last-child{border-bottom:0}
