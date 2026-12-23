@@ -1,6 +1,6 @@
-const CACHE = 'mzakra-prep-v5';
+const CACHE = 'mzakra-prep-v6';
 const ASSETS = ['./', './index.html', './app.js', './styles.css', './manifest.webmanifest',
-  './g1a.js', './g1b.js', './g2a.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js',
+  './g1a.js', './g1b.js', './g2a.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js', './ex3ar.js',
   './icon-red-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
