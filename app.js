@@ -58,7 +58,7 @@
       var sb = d.subjects[s];
       var done = sb.lessons.filter(function (l) { return state.done[g + '/' + s + '/' + l.id]; }).length;
       return '<a class="card" href="#/' + g + '/' + s + '"><div class="row">' +
-        '<div class="ico" style="background:' + (sb.tint || '#ecfdf5') + ';color:' + (sb.color || '#0f766e') + '">' + sb.icon + '</div>' +
+        '<div class="ico">' + sb.icon + '</div>' +
         '<div><h3>' + esc(sb.name) + '</h3><div class="meta">' + sb.lessons.length + ' دروس + امتحان نموذجي</div></div>' +
         '<span class="chev">‹</span></div>' +
         '<div style="margin-top:10px"><span class="badge' + (done ? '' : ' gray') + '">' + (done ? done + '/' + sb.lessons.length + ' مذاكرة' : 'لسه ما بدأتش') + '</span></div>' +
@@ -82,13 +82,13 @@
     var examCard = '';
     if (sb.exams && sb.exams.length) {
       examCard = '<h2 class="sec">📝 الامتحانات النموذجية</h2><a class="card" href="#/' + g + '/' + s + '/exam"><div class="row">' +
-        '<div class="ico" style="background:#fef2f2;color:#b91c1c">📝</div>' +
+        '<div class="ico" style="background:#241a1a;color:#f87171">📝</div>' +
         '<div><h3 style="font-size:16.5px">' + sb.exams.length + ' أوراق امتحان كاملة</h3>' +
         '<div class="meta">بنفس شكل ورقة الوزارة · بالإجابة النموذجية</div></div>' +
         '<span class="chev">‹</span></div></a>';
     } else if (sb.exam) {
       examCard = '<h2 class="sec">📝 الامتحان النموذجي</h2><a class="card" href="#/' + g + '/' + s + '/exam"><div class="row">' +
-        '<div class="ico" style="background:#fff7ed;color:#b45309">📝</div>' +
+        '<div class="ico" style="background:#2a2113;color:#fbbf24">📝</div>' +
         '<div><h3 style="font-size:16.5px">' + esc(sb.exam.title) + '</h3>' +
         '<div class="meta">' + sb.exam.questions.length + ' أسئلة · بالإجابات النموذجية</div></div>' +
         '<span class="chev">‹</span></div></a>';
