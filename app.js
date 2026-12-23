@@ -45,7 +45,7 @@
     var f = document.createElement('footer');
     f.className = 'foot';
     f.innerHTML = '<div class="foot-name">مهاب الجوكࢪ الاكبࢪ</div>' +
-      '<p class="foot-line">لو محتاج مساعدة أو عندك سؤال، تعالى كلّمني على تليجرام.</p>' +
+      '<p class="foot-line">خش اتكلم مع جوكر</p>' +
       '<a class="foot-link" href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener">@MOHAB_EL_JOKER</a>';
     app.appendChild(f);
   }
