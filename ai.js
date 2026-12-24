@@ -129,12 +129,13 @@
         }
       });
       if (!hits) return;
-      if (hits < Math.ceil(toks.length / 2)) return;
       if (d.kind === 'lesson') score += 2;
       scored.push({ d: d, score: score + hits * 2 });
     });
     scored.sort(function (a, b) { return b.score - a.score; });
-    var lessons = scored.filter(function (x) { return x.d.kind === 'lesson'; });
+    var best = scored.length ? scored[0].score : 0;
+    if (!scored.length || best < 7) return [];
+    var lessons = scored.filter(function (x) { return x.d.kind === 'lesson' && x.score >= best * 0.45; });
     var pick = lessons.length ? lessons : scored;
     return pick.slice(0, 3).map(function (x) { return x.d; });
   }
