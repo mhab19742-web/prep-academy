@@ -48,8 +48,8 @@
   function subjOf(g, s, t) {
     var d = window.DATA && window.DATA[g];
     if (!d) return null;
-    var bag = t === 't2' ? (d.t2 || {}) : d;
-    return bag && bag.subjects ? bag.subjects[s] || null : null;
+    if (t === 't2') { var m = d.t2 || {}; return m[s] || null; }
+    return d.subjects ? d.subjects[s] || null : null;
   }
   function lessonsTotal(g, s, t) {
     var sb = subjOf(g, s, t);
