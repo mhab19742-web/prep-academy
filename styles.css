@@ -152,8 +152,8 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
 /* اتجاه النص: كل فقرة تتبع اتجاه أول حرف قوي (يفيد دروس الإنجليزي) */
 .explain p,.keys li,.q .qt,.answer,.ansrow,.passage{unicode-bidi:plaintext}
 
-.mth{direction:ltr;unicode-bidi:isolate;display:inline;}
+.mth{direction:ltr;unicode-bidi:isolate-override;display:inline;}
 
 .enl{direction:ltr;unicode-bidi:isolate;display:block;margin:.45em 0;padding:.4em .65em;background:rgba(255,255,255,.05);border-right:3px solid #ef4444;border-radius:8px;line-height:1.75;text-align:left;}
 
-.mthline{direction:ltr;unicode-bidi:isolate;display:block;margin:.4em 0;padding:.35em .6em;background:rgba(255,255,255,.045);border-right:3px solid rgba(239,68,68,.55);border-radius:8px;text-align:left;line-height:1.8;letter-spacing:.2px;}
+.mthline{direction:ltr;unicode-bidi:isolate-override;display:block;margin:.4em 0;padding:.35em .6em;background:rgba(255,255,255,.045);border-right:3px solid rgba(239,68,68,.55);border-radius:8px;text-align:left;line-height:1.8;letter-spacing:.2px;}
