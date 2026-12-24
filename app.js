@@ -211,7 +211,11 @@
         '<span class="chev">‹</span></div></a>';
     }).join('');
     app.innerHTML = header('مهاب الجوكࢪ الاكبࢪ', 'مذاكرة إعدادي · شرح وملخصات وامتحانات · ٣ صفوف × ٥ مواد') +
-      '<div class="wrap"><h1 class="page">اختار صفّك</h1>' +
+      '<div class="wrap">' +
+      '<div style="display:flex;gap:10px;margin-bottom:6px">' +
+      '<input id="home-q" type="search" autocomplete="off" placeholder="🔍 دوّر على درس أو كلمة أو ورقة امتحان…" style="flex:1;padding:13px 16px;border-radius:14px;background:#141417;color:#f4f4f5;border:1px solid #2a2a30;font-size:15.5px">' +
+      '<button class="btn" id="home-go" style="width:auto;padding:0 18px">ابحث</button></div>' +
+      '<h1 class="page">اختار صفّك</h1>' +
       '<p class="sub">كل مادة فيها شرح مبسّط، أهم النقط، كويز سريع، وامتحان نموذجي بالإجابات.</p>' +
       '<div class="grid">' + cards + '</div>' +
       '<h2 class="sec">📚 المواد بالصفوف التلاتة</h2>' +
@@ -237,6 +241,16 @@
       '<span class="chev">‹</span></div></a></div>' +
       '<div class="note">التطبيق شغّال من غير نت بعد أول فتحة، وتقدر تثبّته على الموبايل من قائمة المتصفح.</div>' +
       '</div>';
+    var hq = app.querySelector('#home-q'), hb = app.querySelector('#home-go');
+    var goSearch = function () {
+      var v = (hq.value || '').trim();
+      if (v) location.hash = '#/search/' + encodeURIComponent(v);
+    };
+    if (hq) {
+      hq.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); goSearch(); } };
+      hq.oninput = function () { if (!hq.value.trim()) return; };
+    }
+    if (hb) hb.onclick = goSearch;
   }
 
   function renderGrade(g) {
@@ -773,6 +787,11 @@
     if (h === 'ai' && window.renderAskJoker) { window.renderAskJoker(app); decorate(); return; }
     if (window.renderChallenge && (p[0] === 'challenge' || p[0] === 'c')) { window.renderChallenge(app, p); decorate(); return; }
     if (window.PROG && p[0] === 'me') { window.PROG.renderHistory(app, header); decorate(); return; }
+    if (window.SEARCH && p[0] === 'search') {
+      var qq = '';
+      try { qq = decodeURIComponent(p.slice(1).join('/') || ''); } catch (e) { qq = ''; }
+      window.SEARCH.render(app, header, qq); decorate(); return;
+    }
     var g = null, term = 't1', rest = [];
     if (p[0] && GRADE_TITLES[p[0]]) {
       g = p[0];
