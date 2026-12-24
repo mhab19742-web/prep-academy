@@ -506,7 +506,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v89';
+  var VERSION = 'v90';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -910,6 +910,7 @@
     if (h === 'ai' && window.renderAskJoker) { window.renderAskJoker(app); decorate(); return; }
     if (window.renderChallenge && (p[0] === 'challenge' || p[0] === 'c')) { window.renderChallenge(app, p); decorate(); return; }
     if (window.PROG && p[0] === 'me') { window.PROG.renderHistory(app, header); decorate(); return; }
+    if (window.REMIND && p[0] === 'remind') { window.REMIND.render(app, header); decorate(); return; }
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
       var qq = '';
@@ -933,6 +934,7 @@
     else if (rest[1] === 'exam') renderExamList(g, rest[0]);
     else renderLesson(g, rest[0], rest[1]);
     decorate();
+    if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} }
   }
 
   window.addEventListener('hashchange', route);
