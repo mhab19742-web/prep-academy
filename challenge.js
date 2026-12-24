@@ -135,7 +135,7 @@
       mount.querySelector('#ch-sub').onclick = function () {
         var bits = items.map(function (it, i) { return answers[i] === it.a; });
         var score = bits.filter(Boolean).length;
-        var payload = { g: ctx.g, s: ctx.s, t: ctx.t, nick: ctx.nick, score: score, mask: maskHex(bits), refs: items.map(refOf).join('') };
+        var payload = { g: ctx.g, s: ctx.s, t: ctx.t, nick: (ctx.mode === 'friend' ? (ctx.myNick || ctx.nick) : ctx.nick), score: score, mask: maskHex(bits), refs: items.map(refOf).join('') };
         if (ctx.mode === 'create') renderShare(mount, payload, items, bits);
         else renderCompare(mount, payload, { nick: ctx.nick, score: ctx.score, mask: ctx.mask }, items, bits);
       };
@@ -231,14 +231,16 @@
     x.fillText(nick || 'طالب', W / 2, 246);
     x.fillStyle = '#d4d4d8'; x.font = '26px Tahoma, Arial';
     x.fillText(subject, W / 2, 296);
+    x.direction = 'ltr';
     x.fillStyle = '#ef4444'; x.font = 'bold 76px Tahoma, Arial';
     x.fillText(score + ' / ' + total, W / 2, 400);
     x.fillStyle = '#a1a1aa'; x.font = '22px Tahoma, Arial';
     var d = new Date();
-    var dd = d.getDate() + ' / ' + (d.getMonth() + 1) + ' / ' + d.getFullYear();
-    x.fillText('التاريخ: ' + dd, W / 2, 470);
+    var dd = String(d.getDate()).padStart(2, '0') + ' / ' + String(d.getMonth() + 1).padStart(2, '0') + ' / ' + d.getFullYear();
+    x.fillText(dd, W / 2, 470);
     x.fillStyle = '#71717a'; x.font = '18px Tahoma, Arial';
     x.fillText('@MOHAB_EL_JOKER', W / 2, 512);
+    x.direction = 'rtl';
   }
   function downloadCanvas(cv, name) {
     try {
@@ -266,7 +268,23 @@
     var refs = []; for (var i = 0; i < QN; i++) refs.push(refsStr.slice(i * 3, i * 3 + 3));
     var items = resolve(g, s, t, refs);
     if (!items || items.length !== QN) return fail(mount, 'الأسئلة اللي في اللينك مش موجودة في نسخة التطبيق دي. حدّث الصفحة وجرّب تاني.');
-    startPlay(mount, { g: g, s: s, t: t, nick: nick, score: score, mask: mask, items: items, mode: 'friend' });
+    function intro() {
+      mount.innerHTML = header('تحدي صاحبك', SUBJ[s] + ' · ' + TERM[t], '#/challenge') +
+        '<div class="wrap"><h1 class="page">' + esc(nick) + ' تحدّاك ⚔️</h1>' +
+        '<p class="sub">' + esc(SUBJ[s]) + ' · ' + esc(GRADES[g]) + ' · ' + esc(TERM[t]) + ' — نفس الـ١٠ أسئلة اللي جاوبها. اكتب اسمك وجاوب، وفي الآخر تشوفوا نتيجتكم جنب بعض.</p>' +
+        '<label class="card" style="display:block"><div class="meta">اسمك (اللي هيظهر في المقارنة والشهادة)</div>' +
+        '<input id="ch-fn" maxlength="18" placeholder="اكتب اسمك…" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;background:#141417;color:#f4f4f5;border:1px solid #2a2a30"></label>' +
+        '<div id="ch-ferr" class="note" hidden></div>' +
+        '<button class="btn" id="ch-fgo">يلا نلعب ⚔️</button>' +
+        '<div class="note">الإجابات الصح مش هتظهر غير لما تخلّص الـ١٠ أسئلة.</div></div>';
+      mount.querySelector('#ch-fgo').onclick = function () {
+        var n = (mount.querySelector('#ch-fn').value || '').trim();
+        var err = mount.querySelector('#ch-ferr');
+        if (n.length < 2) { err.hidden = false; err.textContent = 'اكتب اسمك الأول (حرفين على الأقل) عشان تظهر في المقارنة.'; return; }
+        startPlay(mount, { g: g, s: s, t: t, nick: nick, myNick: n, score: score, mask: mask, items: items, mode: 'friend' });
+      };
+    }
+    intro();
   };
   function fail(mount, msg) {
     mount.innerHTML = header('تحدي صاحبك', '', '#/challenge') +
