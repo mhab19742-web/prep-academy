@@ -270,7 +270,8 @@
     app.innerHTML = header(GRADE_TITLES[g], 'اختار المادة · ' + termLabel(CUR_TERM), '#/' + g) +
       '<div class="wrap"><h1 class="page">المواد</h1>' + termStrip(g) +
       (cards ? '<div class="grid two">' + cards + '</div>'
-        : '<div class="empty">محتوى ' + termLabel(CUR_TERM) + ' بيتجهّز حالًا. ارجع على الترم الأول دلوقتي.</div>') + '</div>';
+        : '<div class="empty">محتوى ' + termLabel(CUR_TERM) + ' بيتجهّز حالًا. ارجع على الترم الأول دلوقتي.</div>') +
+      '</div>';
   }
 
   function renderSubject(g, s) {
@@ -488,7 +489,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v84';
+  var VERSION = 'v85';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -531,7 +532,8 @@
   function renderPaper(g, s, pid) {
     var sb = subj(g, s), p = null;
     if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
-    if (!p) { app.innerHTML = header('امتحان', '', '#/' + g + T() + '/' + s + '/exam') + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
+    var backHref = (s === 'full') ? '#/' + g + T() : '#/' + g + T() + '/' + s + '/exam';
+    if (!p) { app.innerHTML = header('امتحان', '', backHref) + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
     clearExamTimer();
     var pk = (CUR_TERM === 't2' ? 't2' : 't1') + ':' + pid;
     if (freshPaperEntry) {
@@ -549,8 +551,10 @@
     var modes = '<div class="modes">' +
       '<button class="mode' + (paperView === 'train' ? ' on' : '') + '" data-mode="train">تدريب</button>' +
       '<button class="mode' + (paperView === 'exam' ? ' on' : '') + '" data-mode="exam">امتحان</button>' +
+      '<button class="ltool printbtn" id="printpaper" type="button">🖨 اطبع الورقة / احفظ PDF</button>' +
       '</div>';
     var body = '<div class="wrap">' +
+      '<div class="printhead">' + esc(p.title) + ' · ' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</div>' +
       '<div class="paperhead"><div class="paper-title">' + esc(p.title) + '</div>' +
       '<table class="paper-table">' + rows + '</table>' + modes + '</div>';
 
@@ -577,7 +581,7 @@
         body += '</div>';
       });
       body += '</div>';
-      app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + T() + '/' + s + '/exam') + body;
+      app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], backHref) + body;
       wireModes(g, s, pid);
       wireExam(g, s, p);
       return;
@@ -607,7 +611,7 @@
     body += '<div class="modelans"><h3>الإجابة النموذجية</h3>' +
       answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + blk(x.a, s) + (x.why ? ' — ' + txt(x.why, s) : '') + '</div>'; }).join('') +
       '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div></div>';
-    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + T() + '/' + s + '/exam') + body;
+    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], backHref) + body;
     wireModes(g, s, pid);
 
     Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (btn) {
@@ -639,6 +643,8 @@
   }
 
   function wireModes(g, s, pid) {
+    var pb = app.querySelector('#printpaper');
+    if (pb) pb.onclick = function () { printPaper(); };
     Array.prototype.forEach.call(app.querySelectorAll('.mode'), function (b) {
       b.onclick = function () {
         var want = b.dataset.mode;
@@ -748,7 +754,7 @@
       body += '</div>';
     });
     body += '</div>';
-    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + T() + '/' + s + '/exam') + body;
+    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], (s === 'full') ? '#/' + g + T() : '#/' + g + T() + '/' + s + '/exam') + body;
     var ag = app.querySelector('#again');
     if (ag) ag.onclick = function () { startAttempt(g, s, p.id); };
     var rs = app.querySelector('#restart');
@@ -801,6 +807,11 @@
         btn.textContent = ans.hidden ? 'اعرض الإجابة النموذجية' : 'اخفي الإجابة';
       });
     });
+  }
+
+  function printPaper() {
+    /* المؤقت بيفضل شغال عادي — الطباعة مش بتوقف الامتحان */
+    try { window.print(); } catch (e) {}
   }
 
   function crash(e) {
