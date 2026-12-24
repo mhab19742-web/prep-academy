@@ -257,7 +257,7 @@
     if (!sb) { app.innerHTML = header('المادة', '', '#/' + g) + '<div class="wrap"><div class="empty">المحتوى بيتجهز حالًا.</div></div>'; return; }
     var list = sb.lessons.map(function (l, i) {
       var isDone = !!state.done[g + '/' + s + '/' + l.id];
-      return '<a class="card' + (isDone ? ' done' : '') + '" href="#/' + g + '/' + s + '/' + l.id + '"><div class="row">' +
+      return '<a class="card' + (isDone ? ' done' : '') + '" href="#/' + g + T() + '/' + s + '/' + l.id + '"><div class="row">' +
         '<div class="lesson-num">' + (i + 1) + '</div>' +
         '<div><h3 style="font-size:16.5px">' + esc(l.title) + '</h3>' +
         '<div class="meta">' + (l.quiz ? l.quiz.length : 0) + ' أسئلة كويز' + (isDone ? ' · ✅ تمت' : '') + '</div></div>' +
@@ -265,13 +265,13 @@
     }).join('');
     var examCard = '';
     if (sb.exams && sb.exams.length) {
-      examCard = '<h2 class="sec">📝 الامتحانات النموذجية</h2><a class="card" href="#/' + g + '/' + s + '/exam"><div class="row">' +
+      examCard = '<h2 class="sec">📝 الامتحانات النموذجية</h2><a class="card" href="#/' + g + T() + '/' + s + '/exam"><div class="row">' +
         '<div class="ico" style="background:#241a1a;color:#f87171">📝</div>' +
         '<div><h3 style="font-size:16.5px">' + sb.exams.length + ' أوراق امتحان كاملة</h3>' +
         '<div class="meta">بنفس شكل ورقة الوزارة · بالإجابة النموذجية</div></div>' +
         '<span class="chev">‹</span></div></a>';
     } else if (sb.exam) {
-      examCard = '<h2 class="sec">📝 الامتحان النموذجي</h2><a class="card" href="#/' + g + '/' + s + '/exam"><div class="row">' +
+      examCard = '<h2 class="sec">📝 الامتحان النموذجي</h2><a class="card" href="#/' + g + T() + '/' + s + '/exam"><div class="row">' +
         '<div class="ico" style="background:#2a2113;color:#fbbf24">📝</div>' +
         '<div><h3 style="font-size:16.5px">' + esc(sb.exam.title) + '</h3>' +
         '<div class="meta">' + sb.exam.questions.length + ' أسئلة · بالإجابات النموذجية</div></div>' +
@@ -449,7 +449,7 @@
     var list = sb.exams.map(function (p, i) {
       var mins = (p.header && (p.header["الزمن"] || p.header["Time"])) || '';
       var marks = (p.header && (p.header["الدرجة الكلية"] || p.header["Total"])) || '';
-      return '<a class="card" href="#/' + g + '/' + s + '/exam/' + p.id + '"><div class="row">' +
+      return '<a class="card" href="#/' + g + T() + '/' + s + '/exam/' + p.id + '"><div class="row">' +
         '<div class="lesson-num">' + (i + 1) + '</div>' +
         '<div><h3 style="font-size:16.5px">' + esc(p.title) + '</h3>' +
         '<div class="meta">' + esc([marks, mins].filter(Boolean).join(' · ')) + '</div></div>' +
