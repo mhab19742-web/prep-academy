@@ -34,7 +34,7 @@
       }
       var lat = (c.match(/[A-Za-z]/g) || []).length;
       var ar = (c.match(/[\u0600-\u06FF]/g) || []).length;
-      if (lat >= 12 && lat > ar * 2) { buf += label; flush(); out += '<div class="enl" dir="ltr">' + c.trim() + '</div>'; }
+      if (lat >= 12 && ar === 0) { buf += label; flush(); out += '<div class="enl" dir="ltr">' + c.trim() + '</div>'; }
       else { buf += label + c; }
     });
     flush();
