@@ -175,6 +175,12 @@
       '<h2 class="sec">📚 المواد بالصفوف التلاتة</h2>' +
       '<p class="sub">نفس المادة في الصفوف التلاتة جنب بعض: على الشاشة الكبيرة في صف واحد، وعلى الموبايل تحت بعض.</p>' +
       subjGroups() +
+      '<h2 class="sec">🤖 اسأل الجوكر</h2>' +
+      '<p class="sub">ابعت صورة أو ملف أو تسجيل فويس، والرد يرجعلك مكتوب وبيتقرا بصوت عربي.</p>' +
+      '<div class="grid"><a class="card grade" href="#/ai"><div class="row">' +
+      '<div class="ico">🤖</div><div><h3>اسأل الجوكر</h3>' +
+      '<div class="meta">📷 صورة · 📎 ملف · 🎤 فويس · 🔊 رد بصوت عربي</div></div>' +
+      '<span class="chev">‹</span></div></a></div>' +
       '<div class="note">التطبيق شغّال من غير نت بعد أول فتحة، وتقدر تثبّته على الموبايل من قائمة المتصفح.</div>' +
       '</div>';
   }
@@ -416,6 +422,7 @@
     var h = (location.hash || '#/').replace(/^#\/?/, '');
     var p = h ? h.split('/') : [];
     window.scrollTo(0, 0);
+    if (h === 'ai' && window.renderAskJoker) { window.renderAskJoker(app); decorate(); return; }
     if (p.length === 0 || !p[0] || !GRADE_TITLES[p[0]]) renderHome();
     else if (p.length === 1) renderGrade(p[0]);
     else if (p.length === 2) renderSubject(p[0], p[1]);
