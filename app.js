@@ -11,6 +11,41 @@
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function mt(s) { return esc(s); }
+  var AR_DIGITS = /[\u0660-\u0669]/g;
+  function toAscii(x) { return String(x).replace(AR_DIGITS, function (d) { return String.fromCharCode(d.charCodeAt(0) - 1632); }); }
+  var MATH_RUN = /[0-9√(][0-9\s+\-×÷=√()\/.,%^²³°<>≈:]{1,}/g;
+  function wrapMath(t) {
+    return t.replace(MATH_RUN, function (m) {
+      if (!/[=+×÷√≈^<>]/.test(m) || m.length < 3) return m;
+      return '<span class="mth" dir="ltr">' + m + '</span>';
+    });
+  }
+  var EN_RUN = /([A-Za-z][A-Za-z0-9 ,.;:'"!?()\-\/&%$#@+*=]{9,})/g;
+  function enBlocks(t) {
+    var parts = t.split(EN_RUN), out = '', buf = '';
+    parts.forEach(function (x, i) {
+      if (i % 2 === 1) {
+        if (buf.trim()) out += '<p>' + buf + '</p>';
+        buf = '';
+        out += '<div class="enl" dir="ltr">' + x.replace(/\s+$/, '') + '</div>';
+      } else { buf += x; }
+    });
+    if (buf.trim()) out += '<p>' + buf + '</p>';
+    return out || '<p></p>';
+  }
+  function txt(x, sb) {
+    var t = esc(x);
+    if (!sb) return t;
+    if (sb === 'ma' || sb === 'sc') return wrapMath(toAscii(t));
+    if (sb === 'en') return t;
+    return t;
+  }
+  function para(x, sb) {
+    var t = esc(x);
+    if (sb === 'ma' || sb === 'sc') return '<p>' + wrapMath(toAscii(t)) + '</p>';
+    if (sb === 'en') return enBlocks(t);
+    return '<p>' + t + '</p>';
+  }
   function grade(g) { return DATA[g] || null; }
   function subj(g, s) { var d = grade(g); return d && d.subjects ? d.subjects[s] : null; }
   function lessonsCount(g) {
@@ -149,14 +184,14 @@
     if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
-      '<div class="explain">' + l.explain.map(function (p) { return '<p>' + mt(p) + '</p>'; }).join('') + '</div>' +
-      '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + mt(k) + '</li>'; }).join('') + '</ul></div>';
+      '<div class="explain">' + l.explain.map(function (p) { return para(p, s); }).join('') + '</div>' +
+      '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + txt(k, s) + '</li>'; }).join('') + '</ul></div>';
     if (l.quiz && l.quiz.length) {
       body += '<h2 class="sec">✍️ كويز سريع</h2>';
       l.quiz.forEach(function (q, qi) {
-        body += '<div class="q" data-q="' + qi + '"><div class="qt">' + (qi + 1) + ') ' + mt(q.q) + '</div>';
+        body += '<div class="q" data-q="' + qi + '"><div class="qt">' + (qi + 1) + ') ' + txt(q.q, s) + '</div>';
         q.o.forEach(function (o, oi) {
-          body += '<button class="opt" data-q="' + qi + '" data-o="' + oi + '">' + mt(o) + '</button>';
+          body += '<button class="opt" data-q="' + qi + '" data-o="' + oi + '">' + txt(o, s) + '</button>';
         });
         body += '<div class="why" hidden></div></div>';
       });
@@ -181,7 +216,7 @@
         });
         var why = box.querySelector('.why');
         why.hidden = false;
-        why.innerHTML = '<b>' + (answers[qi] ? 'إجابة صح ✅' : 'إجابة غلط ❌') + '</b> ' + mt(q.why || '');
+        why.innerHTML = '<b>' + (answers[qi] ? 'إجابة صح ✅' : 'إجابة غلط ❌') + '</b> ' + txt(q.why || '', s);
         if (Object.keys(answers).length === total) {
           var right = Object.keys(answers).filter(function (k) { return answers[k]; }).length;
           var sc = app.querySelector('.score');
@@ -234,14 +269,14 @@
       if (sec.passage) body += '<div class="passage">' + esc(sec.passage) + '</div>';
       sec.items.forEach(function (it, ii) {
         var n = (si + 1) + '.' + (ii + 1);
-        body += '<div class="q" data-q="' + si + '-' + ii + '"><div class="qt">' + n + ') ' + mt(it.q) + '</div>';
+        body += '<div class="q" data-q="' + si + '-' + ii + '"><div class="qt">' + n + ') ' + txt(it.q, s) + '</div>';
         if (it.o) {
-          it.o.forEach(function (o, oi) { body += '<button class="opt" data-q="' + si + '-' + ii + '" data-o="' + oi + '">' + mt(o) + '</button>'; });
+          it.o.forEach(function (o, oi) { body += '<button class="opt" data-q="' + si + '-' + ii + '" data-o="' + oi + '">' + txt(o, s) + '</button>'; });
           body += '<div class="why" hidden></div>';
           answers.push({ n: n, a: it.o[it.a], why: it.why });
         } else {
           body += '<button class="reveal" data-rev="' + si + '-' + ii + '">اعرض الإجابة النموذجية</button>' +
-            '<div class="answer" hidden>' + mt(it.ans) + '</div>';
+            '<div class="answer" hidden>' + txt(it.ans, s) + '</div>';
           answers.push({ n: n, a: it.ans });
         }
         body += '</div>';
@@ -249,7 +284,7 @@
       body += '</div>';
     });
     body += '<div class="modelans"><h3>الإجابة النموذجية</h3>' +
-      answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + mt(x.a) + (x.why ? ' — ' + mt(x.why) : '') + '</div>'; }).join('') +
+      answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + txt(x.a, s) + (x.why ? ' — ' + txt(x.why, s) : '') + '</div>'; }).join('') +
       '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div></div>';
     app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + '/' + s + '/exam') + body;
 
@@ -268,7 +303,7 @@
         });
         var why = box.querySelector('.why');
         why.hidden = false;
-        why.innerHTML = '<b>' + (oi === it.a ? 'صح ✅' : 'غلط ❌') + '</b> ' + mt(it.why || '');
+        why.innerHTML = '<b>' + (oi === it.a ? 'صح ✅' : 'غلط ❌') + '</b> ' + txt(it.why || '', s);
       });
     });
     Array.prototype.forEach.call(app.querySelectorAll('.reveal'), function (btn) {
@@ -294,7 +329,7 @@
         body += '<div class="why" hidden></div>';
       } else {
         body += '<button class="reveal" data-rev="' + qi + '">اعرض الإجابة النموذجية</button>' +
-          '<div class="answer" hidden>' + mt(q.ans) + '</div>';
+          '<div class="answer" hidden>' + txt(q.ans, s) + '</div>';
       }
       body += '</div>';
     });
