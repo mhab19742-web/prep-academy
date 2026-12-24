@@ -157,14 +157,74 @@
   }
 
   /* ======= نقطة التوصيل الوحيدة: askJoker(payload) ======= */
+  /* ====== الموديل (Pollinations — من غير مفتاح) ====== */
+  var MODEL_URL = 'https://text.pollinations.ai/openai';
+  var SYSTEM = 'انت «الجوكر»، مدرّس مصري بيشرح لمنهج الإعدادي في مصر (أولى وتانية وتالتة إعدادي) في العربي والإنجليزي والدراسات والعلوم والرياضيات. '
+    + 'اتكلم بالمصري البسيط، فقرات قصيرة، مثال محلول لو السؤال حسابي أو علمي، وخطوات مرقّمة لو الحل على خطوات. '
+    + 'خليك مختصر: من ٣ لـ ٨ فقرات. متألّفش معلومة، ولو مش متأكد قول كده.';
+
+  function askModel(q, timeoutMs) {
+    var ctl = new AbortController();
+    var timer = setTimeout(function () { ctl.abort(); }, timeoutMs || 30000);
+    return fetch(MODEL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctl.signal,
+      body: JSON.stringify({
+        model: 'openai-fast',
+        private: true,
+        messages: [
+          { role: 'system', content: SYSTEM },
+          { role: 'user', content: String(q) }
+        ]
+      })
+    }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) {
+        var err = new Error('HTTP ' + r.status);
+        err.status = r.status;
+        err.retryAfter = r.headers.get('retry-after');
+        throw err;
+      }
+      return r.json();
+    }).then(function (d) {
+      var txt = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      txt = (txt || '').trim();
+      if (!txt) throw new Error('empty');
+      return txt;
+    });
+  }
+
   window.askJoker = function askJoker(payload) {
     return new Promise(function (resolve) {
       var kind = (payload && payload.kind) || 'text';
       if (kind === 'image') return resolve({ text: 'ابعت الصورة وأنا هقرا اللي فيها.' });
       if (kind === 'file') return resolve({ text: 'مش بفتح الملفات — صوّر الورقة وابعتها صورة، أو اكتب سؤالك.' });
       var q = (payload && payload.text) || '';
-      if (!q.trim()) return resolve({ text: 'اكتب سؤالك الأول وأنا أدوّر عليه في الدروس.' });
-      resolve(localAnswer(q));
+      if (!q.trim()) return resolve({ text: 'اكتب سؤالك الأول.' });
+
+      var lesson = search(q)[0] || null;
+      var bonus = lesson
+        ? '\n\n📚 من المنهج: ' + lesson.title + ' — ' + lesson.label + '\n' + snippet(lesson, q)
+        : '';
+
+      askModel(q).then(function (txt) {
+        resolve({
+          text: txt + bonus,
+          link: lesson ? lesson.href : null,
+          linkText: lesson ? 'افتح الدرس: ' + lesson.title : null
+        });
+      }).catch(function (e) {
+        var why = e && e.status === 429 ? 'الطلبات كتير دلوقتي، ' :
+          e && e.status === 402 ? 'حد الطلبات خلص، ' : '';
+        var loc = localAnswer(q);
+        if (loc.link) {
+          loc.text = why + 'جاوبتك من دروس التطبيق:\n' + loc.text;
+        } else {
+          loc.text = why + 'الموديل مش رادّ دلوقتي، ومفيش درس فيه الكلام ده. جرّب تسأل بكلمة تانية أو بعد شوية.';
+        }
+        resolve(loc);
+      });
     });
   };
 
@@ -263,7 +323,7 @@
   function send(payload) {
     add({ role: 'me', kind: payload.kind, text: payload.text || '', name: payload.name, url: payload.url });
     var thinking = el('div', 'jk-row joker');
-    thinking.appendChild(el('div', 'jk-bub jk-typing', 'بدوّر في الدروس…'));
+    thinking.appendChild(el('div', 'jk-bub jk-typing', 'بفكر…'));
     var list = root.querySelector('.jk-list');
     list.appendChild(thinking);
     list.scrollTop = list.scrollHeight;
@@ -313,7 +373,7 @@
     if (!q || !q.trim()) { add({ role: 'joker', kind: 'text', text: 'اكتب سؤالك الأول وأنا أدوّر عليه في الدروس.' }); return; }
     var list = root.querySelector('.jk-list');
     var thinking = el('div', 'jk-row joker');
-    thinking.appendChild(el('div', 'jk-bub jk-typing', 'بدوّر في الدروس…'));
+    thinking.appendChild(el('div', 'jk-bub jk-typing', 'بفكر…'));
     list.appendChild(thinking);
     list.scrollTop = list.scrollHeight;
     window.askJoker({ kind: 'text', text: q }).then(function (res) {
@@ -387,7 +447,7 @@
       '<input type="file" id="jk-img-in" accept="image/*" capture="environment" hidden>' +
       '<input type="file" id="jk-file-in" hidden>' +
       '</div>' +
-      '<div class="note">كله في المتصفح: الجوكر بيدوّر في دروس وأوراق التطبيق (٥ مواد × ٣ صفوف)، وبقرا الصور بنفسي — أول صورة بتنزّل قارئ النص العربي مرة واحدة وبعدها شغال.</div>' +
+      '<div class="note">الجوكر بيرد بالموديل من غير أي مفتاح، ولو الموديل وقع أو الطلبات كتير بيرجع لدروس التطبيق ويقولك. الصور بتتقرا في المتصفح الأول، وأول صورة بتنزّل قارئ النص العربي مرة واحدة.</div>' +
       '</div>';
 
     var ta = root.querySelector('#jk-text');
