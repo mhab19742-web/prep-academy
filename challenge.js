@@ -179,13 +179,15 @@
     var theirBits = maskBits(them.mask);
     var win = me.score > them.score ? 'me' : me.score < them.score ? 'them' : 'draw';
     var line = win === 'me' ? 'كسبت التحدي! 🏆' : win === 'them' ? esc(them.nick) + ' كسب التحدي 💪' : 'تعادل 🤝';
+    var list = function (bits) { var a = bits.map(function (b, i) { return b ? (i + 1) : null; }).filter(function (x) { return x; }); return a.length ? a.join('، ') : '—'; };
+    var themList = list(theirBits), myList = list(myBits);
     var body = '<div class="wrap"><h1 class="page">' + line + '</h1>' +
       '<p class="sub">' + esc(SUBJ[me.s]) + ' · ' + esc(GRADES[me.g]) + ' · ' + esc(TERM[me.t]) + '</p>' +
       '<div class="grid two">' +
       '<div class="card"><div class="meta">' + esc(them.nick) + '</div><h3 style="font-size:26px;margin:6px 0">' + them.score + ' من ' + QN + '</h3>' +
-      '<div class="meta">اللي جاوبه صح: ' + theirBits.map(function (b, i) { return b ? (i + 1) : null; }).filter(function (x) { return x; }).join('، ') || '—' + '</div></div>' +
+      '<div class="meta">اللي جاوبه صح: ' + themList + '</div></div>' +
       '<div class="card"><div class="meta">' + esc(me.nick) + ' (إنت)</div><h3 style="font-size:26px;margin:6px 0">' + me.score + ' من ' + QN + '</h3>' +
-      '<div class="meta">اللي جاوبته صح: ' + myBits.map(function (b, i) { return b ? (i + 1) : null; }).filter(function (x) { return x; }).join('، ') || '—' + '</div></div>' +
+      '<div class="meta">اللي جاوبته صح: ' + myList + '</div></div>' +
       '</div>' +
       '<h2 class="sec">📋 المراجعة — الإجابات الغلط والصح</h2>';
     items.forEach(function (it, i) {
