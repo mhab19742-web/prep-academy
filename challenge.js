@@ -99,6 +99,12 @@
   function startPlay(mount, ctx) {
     var items = ctx.items || pick(ctx.g, ctx.s, ctx.t);
     var answers = {};
+    // ترتيب عشوائي للاختيارات لكل سؤال (عشان الإجابة الصح ما تكونش دايمًا أول اختيار)
+    var orders = items.map(function (it) {
+      var idx = it.o.map(function (_, k) { return k; });
+      for (var i = idx.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = idx[i]; idx[i] = idx[j]; idx[j] = tmp; }
+      return idx;
+    });
     function draw() {
       var answered = Object.keys(answers).length;
       var body = '<div class="wrap"><span class="pill">' + esc(SUBJ[ctx.s]) + ' · ' + esc(GRADES[ctx.g]) + ' · ' + esc(TERM[ctx.t]) + '</span>';
@@ -109,8 +115,8 @@
         '<div class="note" id="ch-prog">جاوبت ' + answered + ' من ' + items.length + ' — الإجابات مش هتظهر غير في الآخر.</div>';
       items.forEach(function (it, i) {
         body += '<div class="q" data-i="' + i + '"><div class="qt">' + (i + 1) + ') ' + esc(it.q) + '</div>';
-        it.o.forEach(function (o, oi) {
-          body += '<button class="opt xopt' + (answers[i] === oi ? ' picked' : '') + '" data-i="' + i + '" data-o="' + oi + '">' + esc(o) + '</button>';
+        orders[i].forEach(function (oi) {
+          body += '<button class="opt xopt' + (answers[i] === oi ? ' picked' : '') + '" data-i="' + i + '" data-o="' + oi + '">' + esc(it.o[oi]) + '</button>';
         });
         body += '</div>';
       });
