@@ -96,7 +96,22 @@
     if (sb === 'en') return enBlocks(t);
     return '<p>' + t + '</p>';
   }
-  function grade(g) { return DATA[g] || null; }
+  var CUR_TERM = 't1';
+  function T() { return CUR_TERM === 't2' ? '/t2' : '/t1'; }
+  function termLabel(t) { return t === 't2' ? 'الترم الثاني' : 'الترم الأول'; }
+  function rawGrade(g) { return DATA[g] || null; }
+  function grade(g) {
+    var d = DATA[g] || null;
+    if (!d) return null;
+    if (CUR_TERM === 't2') return { name: d.name, subjects: d.t2 || {} };
+    return d;
+  }
+  function termCounts(g, t) {
+    var d = rawGrade(g); if (!d) return { lessons: 0, exams: 0 };
+    var m = t === 't2' ? (d.t2 || {}) : (d.subjects || {}); var n = 0, ex = 0;
+    SUBJECTS.forEach(function (s) { if (m[s]) { n += m[s].lessons.length; ex += (m[s].exams ? m[s].exams.length : (m[s].exam ? 1 : 0)); } });
+    return { lessons: n, exams: ex };
+  }
   function subj(g, s) { var d = grade(g); return d && d.subjects ? d.subjects[s] : null; }
   function lessonsCount(g) {
     var d = grade(g); if (!d || !d.subjects) return 0; var n = 0;
@@ -135,12 +150,38 @@
       '<a class="foot-link" href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener">@MOHAB_EL_JOKER</a>';
     app.appendChild(f);
   }
+  function termStrip(g) {
+    var c2 = termCounts(g, 't2');
+    return '<div class="gstrip">' +
+      '<a class="gpill' + (CUR_TERM === 't1' ? ' on' : '') + '" href="#/' + g + '/t1">الترم الأول</a>' +
+      (c2.lessons
+        ? '<a class="gpill' + (CUR_TERM === 't2' ? ' on' : '') + '" href="#/' + g + '/t2">الترم الثاني</a>'
+        : '<span class="gpill off">الترم الثاني قريب</span>') +
+      '</div>';
+  }
+  function renderTermPicker(g) {
+    var c1 = termCounts(g, 't1'), c2 = termCounts(g, 't2');
+    function card(t, c, ok) {
+      var tag = ok ? 'a' : 'div';
+      var attr = ok ? ' href="#/' + g + '/' + t + '"' : '';
+      return '<' + tag + ' class="card grade"' + attr + '><div class="row">' +
+        '<div class="ico">' + (t === 't2' ? '٢' : '١') + '</div>' +
+        '<div><h3>' + termLabel(t) + '</h3><div class="meta">' +
+        (ok ? c.lessons + ' درس · ' + c.exams + ' ورقة امتحان' : 'بيتجهّز حالًا') + '</div></div>' +
+        (ok ? '<span class="chev">‹</span>' : '') + '</div></' + tag + '>';
+    }
+    app.innerHTML = header(GRADE_TITLES[g], 'اختار الترم', '#/') +
+      '<div class="wrap"><h1 class="page">اختار الترم</h1>' +
+      '<p class="sub">الترم الأول كامل زي ما هو. الترم التاني بينزل مادة مادة، واللي لسه بيتجهّز مش هيفتح.</p>' +
+      '<div class="grid two">' + card('t1', c1, c1.lessons > 0) + card('t2', c2, c2.lessons > 0) + '</div></div>';
+  }
+
   function gradeStrip(g, s) {
     var items = ['g1', 'g2', 'g3'].map(function (x) {
       var sb = subj(x, s);
       var label = gradeWord(x) + ' إعدادي';
       if (!sb) return '<span class="gpill off">' + label + '</span>';
-      return '<a class="gpill' + (x === g ? ' on' : '') + '" href="#/' + x + '/' + s + '">' + label + '</a>';
+      return '<a class="gpill' + (x === g ? ' on' : '') + '" href="#/' + x + T() + '/' + s + '">' + label + '</a>';
     }).join('');
     return '<div class="gstrip">' + items + '</div>';
   }
@@ -162,7 +203,8 @@
   function renderHome() {
     var cards = ['g1', 'g2', 'g3'].map(function (g) {
       var total = lessonsCount(g), done = doneCount(g);
-      var meta = total ? (total + ' درس · ' + done + ' تمت مذاكرتها') : 'بيتجهز حالًا';
+      var c2 = termCounts(g, 't2');
+      var meta = total ? (total + ' درس · ' + done + ' تمت مذاكرتها' + (c2.lessons ? ' · الترم التاني: ' + c2.lessons + ' درس' : '')) : 'بيتجهز حالًا';
       return '<a class="card grade" href="#/' + g + '"><div class="row">' +
         '<div class="ico">' + (g === 'g1' ? '١' : g === 'g2' ? '٢' : '٣') + '</div>' +
         '<div><h3>' + GRADE_TITLES[g] + '</h3><div class="meta">' + meta + '</div></div>' +
@@ -198,8 +240,10 @@
         '<div style="margin-top:10px"><span class="badge' + (done ? '' : ' gray') + '">' + (done ? done + '/' + sb.lessons.length + ' مذاكرة' : 'لسه ما بدأتش') + '</span></div>' +
         '</a>';
     }).join('');
-    app.innerHTML = header(GRADE_TITLES[g], 'اختار المادة', '#/') +
-      '<div class="wrap"><h1 class="page">المواد</h1><div class="grid two">' + cards + '</div></div>';
+    app.innerHTML = header(GRADE_TITLES[g], 'اختار المادة · ' + termLabel(CUR_TERM), '#/' + g) +
+      '<div class="wrap"><h1 class="page">المواد</h1>' + termStrip(g) +
+      (cards ? '<div class="grid two">' + cards + '</div>'
+        : '<div class="empty">محتوى ' + termLabel(CUR_TERM) + ' بيتجهّز حالًا. ارجع على الترم الأول دلوقتي.</div>') + '</div>';
   }
 
   function renderSubject(g, s) {
@@ -227,9 +271,9 @@
         '<div class="meta">' + sb.exam.questions.length + ' أسئلة · بالإجابات النموذجية</div></div>' +
         '<span class="chev">‹</span></div></a>';
     }
-    app.innerHTML = header(sb.name, GRADE_TITLES[g], '#/' + g) +
+    app.innerHTML = header(sb.name, GRADE_TITLES[g] + ' · ' + termLabel(CUR_TERM), '#/' + g + T()) +
       '<div class="wrap"><h1 class="page">' + esc(sb.name) + '</h1>' +
-      gradeStrip(g, s) +
+      termStrip(g) + gradeStrip(g, s) +
       '<p class="sub">' + (sb.intro ? esc(sb.intro) : 'الدروس مرتبة زي المنهج. ذاكر الدرس، راجع أهم النقط، وجرّب الكويز.') + '</p>' +
       '<div class="grid">' + list + '</div>' + examCard + '</div>';
   }
@@ -327,10 +371,10 @@
   function renderLesson(g, s, id) {
     var sb = subj(g, s); var l = null;
     if (sb) sb.lessons.forEach(function (x) { if (x.id === id) l = x; });
-    if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
+    if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + T() + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
     var ytQuery = l.title + ' ' + gradeWord(g) + ' إعدادي ' + SUBJ_TITLES[s];
     var ytHref = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytQuery);
-    var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + '</span>' +
+    var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
       '<div class="ltools">' +
       '<button class="ltool" id="readbtn">🔊 اسمع الدرس</button>' +
@@ -354,7 +398,7 @@
     body += '<button class="btn' + (state.done[g + '/' + s + '/' + l.id] ? ' ghost' : '') + '" id="markdone">' +
       (state.done[g + '/' + s + '/' + l.id] ? '✅ الدرس متسجل كمذاكرة (دوس للإلغاء)' : 'علّم الدرس كمذاكرة') + '</button>' +
       '<div class="note">ذاكر الدرس كويس قبل الكويز. تقدر ترجع لأي درس في أي وقت.</div></div>';
-    app.innerHTML = header(sb.name, l.title, '#/' + g + '/' + s) + body;
+    app.innerHTML = header(sb.name, l.title, '#/' + g + T() + '/' + s) + body;
     wireReader();
 
     var answers = {}, total = l.quiz ? l.quiz.length : 0;
@@ -400,7 +444,7 @@
         '<div class="meta">' + esc([marks, mins].filter(Boolean).join(' · ')) + '</div></div>' +
         '<span class="chev">‹</span></div></a>';
     }).join('');
-    app.innerHTML = header('امتحانات ' + sb.name, GRADE_TITLES[g], '#/' + g + '/' + s) +
+    app.innerHTML = header('امتحانات ' + sb.name, GRADE_TITLES[g], '#/' + g + T() + '/' + s) +
       '<div class="wrap"><h1 class="page">أوراق الامتحان</h1>' + gradeStrip(g, s) +
       '<p class="sub">كل ورقة بنفس ترتيب ورقة الوزارة: بيانات الورقة، ثم الأسئلة بالدرجات، وفي الآخر الإجابة النموذجية.</p>' +
       '<div class="grid">' + list + '</div></div>';
@@ -431,10 +475,11 @@
   function renderPaper(g, s, pid) {
     var sb = subj(g, s), p = null;
     if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
-    if (!p) { app.innerHTML = header('امتحان', '', '#/' + g + '/' + s + '/exam') + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
+    if (!p) { app.innerHTML = header('امتحان', '', '#/' + g + T() + '/' + s + '/exam') + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
     clearExamTimer();
-    if (examState.pid !== pid) {
-      examState = { pid: pid, answers: {}, texts: {}, left: durMin(p.header && p.header['الزمن']) * 60, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
+    var pk = (CUR_TERM === 't2' ? 't2' : 't1') + ':' + pid;
+    if (examState.pid !== pk) {
+      examState = { pid: pk, answers: {}, texts: {}, left: durMin(p.header && p.header['الزمن']) * 60, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
     }
     if (paperView === 'exam' && examState.submitted) { renderExamResult(g, s, p); return; }
 
@@ -473,7 +518,7 @@
         body += '</div>';
       });
       body += '</div>';
-      app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + '/' + s + '/exam') + body;
+      app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + T() + '/' + s + '/exam') + body;
       wireModes(g, s, pid);
       wireExam(g, s, p);
       return;
@@ -503,7 +548,7 @@
     body += '<div class="modelans"><h3>الإجابة النموذجية</h3>' +
       answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + blk(x.a, s) + (x.why ? ' — ' + txt(x.why, s) : '') + '</div>'; }).join('') +
       '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div></div>';
-    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + '/' + s + '/exam') + body;
+    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + T() + '/' + s + '/exam') + body;
     wireModes(g, s, pid);
 
     Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (btn) {
@@ -631,10 +676,10 @@
       body += '</div>';
     });
     body += '</div>';
-    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + '/' + s + '/exam') + body;
+    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + T() + '/' + s + '/exam') + body;
     var ag = app.querySelector('#again');
     if (ag) ag.onclick = function () {
-      examState = { pid: p.id, answers: {}, texts: {}, left: durMin(head['الزمن']) * 60, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
+      examState = { pid: (CUR_TERM === 't2' ? 't2' : 't1') + ':' + p.id, answers: {}, texts: {}, left: durMin(head['الزمن']) * 60, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
       paperView = 'exam';
       renderPaper(g, s, p.id);
     };
@@ -644,7 +689,7 @@
 
   function renderExam(g, s) {
     var sb = subj(g, s);
-    if (!sb || !sb.exam) { app.innerHTML = header('امتحان', '', '#/' + g + '/' + s) + '<div class="wrap"><div class="empty">الامتحان بيتجهز حالًا.</div></div>'; return; }
+    if (!sb || !sb.exam) { app.innerHTML = header('امتحان', '', '#/' + g + T() + '/' + s) + '<div class="wrap"><div class="empty">الامتحان بيتجهز حالًا.</div></div>'; return; }
     var ex = sb.exam;
     var body = '<div class="wrap"><div class="examhead"><h3>' + esc(ex.title) + '</h3>' +
       '<div class="meta">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + (ex.marks ? ' · ' + esc(ex.marks) : '') + '</div></div>';
@@ -660,7 +705,7 @@
       body += '</div>';
     });
     body += '<div class="note">حاول تحل الأول لوحدك في ورقة، وبعدين افتح الإجابات وصحّح لنفسك.</div></div>';
-    app.innerHTML = header('امتحان نموذجي', sb.name, '#/' + g + '/' + s) + body;
+    app.innerHTML = header('امتحان نموذجي', sb.name, '#/' + g + T() + '/' + s) + body;
 
     Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (btn) {
       btn.addEventListener('click', function () {
@@ -694,12 +739,19 @@
     window.scrollTo(0, 0);
     try { if (reader.on) stopReader(); else window.speechSynthesis.cancel(); } catch (e) {}
     if (h === 'ai' && window.renderAskJoker) { window.renderAskJoker(app); decorate(); return; }
-    if (p.length === 0 || !p[0] || !GRADE_TITLES[p[0]]) renderHome();
-    else if (p.length === 1) renderGrade(p[0]);
-    else if (p.length === 2) renderSubject(p[0], p[1]);
-    else if (p[2] === 'exam' && p[3]) renderPaper(p[0], p[1], p[3]);
-    else if (p[2] === 'exam') renderExamList(p[0], p[1]);
-    else renderLesson(p[0], p[1], p[2]);
+    var g = null, term = 't1', rest = [];
+    if (p[0] && GRADE_TITLES[p[0]]) {
+      g = p[0];
+      if (p[1] === 't1' || p[1] === 't2') { term = p[1]; rest = p.slice(2); }
+      else { rest = p.slice(1); }
+    }
+    CUR_TERM = term;
+    if (!g) renderHome();
+    else if (!rest.length) renderTermPicker(g);
+    else if (rest.length === 1) renderGrade(g);
+    else if (rest[1] === 'exam' && rest[2]) renderPaper(g, rest[0], rest[2]);
+    else if (rest[1] === 'exam') renderExamList(g, rest[0]);
+    else renderLesson(g, rest[0], rest[1]);
     decorate();
   }
 
