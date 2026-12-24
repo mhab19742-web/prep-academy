@@ -506,7 +506,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v88';
+  var VERSION = 'v89';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -923,8 +923,10 @@
       else { rest = p.slice(1); }
     }
     CUR_TERM = term;
+    var explicitTerm = (p[1] === 't1' || p[1] === 't2');
     if (!g) renderHome();
-    else if (!rest.length) renderTermPicker(g);
+    else if (!rest.length && !explicitTerm) renderTermPicker(g);
+    else if (!rest.length) renderGrade(g);
     else if (rest.length === 1 && rest[0] === 'full') { freshPaperEntry = true; renderPaper(g, 'full', 'full'); }
     else if (rest.length === 1) renderSubject(g, rest[0]);
     else if (rest[1] === 'exam' && rest[2]) { freshPaperEntry = true; renderPaper(g, rest[0], rest[2]); }
