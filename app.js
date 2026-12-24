@@ -20,17 +20,24 @@
       return '<span class="mth" dir="ltr">' + m + '</span>';
     });
   }
-  var EN_RUN = /([A-Za-z][A-Za-z0-9 ,.;:'"!?()\-\/&%$#@+*=]{9,})/g;
   function enBlocks(t) {
-    var parts = t.split(EN_RUN), out = '', buf = '';
-    parts.forEach(function (x, i) {
-      if (i % 2 === 1) {
-        if (buf.trim()) out += '<p>' + buf + '</p>';
-        buf = '';
-        out += '<div class="enl" dir="ltr">' + x.replace(/\s+$/, '') + '</div>';
-      } else { buf += x; }
+    var out = '', buf = '';
+    function flush() { if (buf.trim()) { out += '<p>' + buf + '</p>'; buf = ''; } }
+    var chunks = t.match(/[^.!?]+[.!?]*/g) || [t];
+    chunks.forEach(function (c) {
+      var label = '', ci = c.indexOf(':');
+      if (ci > 0 && ci < 40) {
+        var pre = c.slice(0, ci + 1), post = c.slice(ci + 1);
+        var preAr = (pre.match(/[\u0600-\u06FF]/g) || []).length;
+        var postLat = (post.match(/[A-Za-z]/g) || []).length;
+        if (preAr >= 3 && postLat >= 8) { label = pre; c = post; }
+      }
+      var lat = (c.match(/[A-Za-z]/g) || []).length;
+      var ar = (c.match(/[\u0600-\u06FF]/g) || []).length;
+      if (lat >= 12 && lat > ar * 2) { buf += label; flush(); out += '<div class="enl" dir="ltr">' + c.trim() + '</div>'; }
+      else { buf += label + c; }
     });
-    if (buf.trim()) out += '<p>' + buf + '</p>';
+    flush();
     return out || '<p></p>';
   }
   function txt(x, sb) {
