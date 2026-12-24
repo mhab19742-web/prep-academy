@@ -190,3 +190,4 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
 
 .jk-link{display:inline-block;margin-top:8px;color:#fca5a5;font-size:14px;text-decoration:none;border-bottom:1px dashed rgba(252,165,165,.5);padding-bottom:2px}
 .jk-row.me .jk-link{color:#fff;border-bottom-color:rgba(255,255,255,.6)}
+.jk-searchbtn{background:transparent;border:0;cursor:pointer;font-family:inherit;padding:0}
