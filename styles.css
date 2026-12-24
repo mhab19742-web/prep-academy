@@ -199,3 +199,24 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
 .lread-note{font-size:12.5px;color:#fca5a5;margin:2px 2px 8px}
 .sent.reading,.explain p.reading,.keys li.reading{background:rgba(239,68,68,.22);border-radius:6px;box-shadow:0 0 0 3px rgba(239,68,68,.22)}
 @media(max-width:520px){.ltool{font-size:13.5px;padding:9px 12px}}
+/* ===== أوضاع الامتحان ===== */
+.modes{display:flex;gap:8px;margin-top:12px}
+.mode{background:#141417;border:1px solid #27272a;color:#e4e4e7;border-radius:999px;padding:9px 18px;font-size:14px;font-family:inherit;cursor:pointer;font-weight:600}
+.mode.on{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.exambar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;background:#0f0f11;border:1px solid #27272a;border-radius:14px;padding:10px 14px;margin:14px 0}
+.timer{font-size:19px;font-weight:700;color:#fca5a5;font-variant-numeric:tabular-nums}
+.submit{background:#ef4444;border:0;color:#fff;border-radius:12px;padding:11px 18px;font-size:15px;font-family:inherit;font-weight:700;cursor:pointer}
+.opt.picked{border-color:#ef4444;background:rgba(239,68,68,.16);color:#fff}
+.essay{width:100%;background:#101012;border:1px solid #27272a;border-radius:12px;color:#f4f4f5;font-family:inherit;font-size:15px;line-height:1.8;padding:10px 12px;resize:vertical;margin-top:8px}
+.result{background:#141417;border:1px solid #3f1d1d;border-radius:16px;padding:18px;margin:14px 0;text-align:center}
+.rbig{font-size:34px;font-weight:800;color:#fff;letter-spacing:.5px}
+.rsub{color:#a1a1aa;font-size:14px;margin-top:4px}
+.rnote{color:#71717a;font-size:12.5px;margin-top:8px}
+.rbtns{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.q.rev{border-right:3px solid #3f3f46;padding-right:10px}
+.q.rev.ok{border-right-color:#22c55e}
+.q.rev.no{border-right-color:#ef4444}
+.ansline{font-size:14.5px;color:#d4d4d8;margin-top:6px;line-height:1.9}
+.ansline b{color:#f4f4f5}
+.whyline{color:#a1a1aa}
+.answer.shown{display:block;background:#101012;border:1px solid #27272a;border-radius:10px;padding:10px;margin-top:6px}
