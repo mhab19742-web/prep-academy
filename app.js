@@ -40,21 +40,22 @@
     flush();
     return out || '<p></p>';
   }
-  var MATH_LINE = /[0-9√(][0-9\s+\-\u2212×÷=√()\/.,%^²³°<>≈:]{7,}/g;
   function mathBlocks(t) {
-    var out = '', buf = '', last = 0, m;
-    var re = new RegExp(MATH_LINE.source, 'g');
-    while ((m = re.exec(t)) !== null) {
-      var run = m[0];
-      if (!/[=√]/.test(run)) continue;
-      buf += t.slice(last, m.index);
-      if (buf.trim()) out += '<p>' + buf.trim() + '</p>';
-      buf = '';
-      out += '<div class="mthline" dir="ltr">' + run.trim() + '</div>';
-      last = m.index + run.length;
+    var out = '', buf = '';
+    var segs = t.split(/([،.:؛]\s*)/);
+    function flush() { if (buf.trim()) { out += '<p>' + buf.trim() + '</p>'; buf = ''; } }
+    for (var i = 0; i < segs.length; i++) {
+      var seg = segs[i];
+      if (!seg) continue;
+      if (/^[،.:؛]\s*$/.test(seg)) { buf += seg; continue; }
+      var ar = (seg.match(/[\u0600-\u06FF]/g) || []).length;
+      var mathy = /[=√]/.test(seg) || /[0-9]\s*[+\-×÷]\s*[0-9]/.test(seg);
+      if (mathy && ar <= 6 && seg.trim().length >= 6) {
+        flush();
+        out += '<div class="mthline" dir="ltr">' + seg.trim() + '</div>';
+      } else { buf += seg; }
     }
-    buf += t.slice(last);
-    if (buf.trim()) out += '<p>' + buf.trim() + '</p>';
+    flush();
     return out || '<p></p>';
   }
   function blk(x, sb) {
