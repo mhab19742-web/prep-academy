@@ -146,6 +146,7 @@
     var f = document.createElement('footer');
     f.className = 'foot';
     f.innerHTML = '<div class="foot-name">مهاب الجوكࢪ الاكبࢪ</div>' +
+      '<div class="foot-ver" style="color:#71717a;font-size:12px;margin-top:6px">الإصدار ' + VERSION + '</div>' +
       '<p class="foot-line">خش اتكلم مع جوكر</p>' +
       '<a class="foot-link" href="https://t.me/MOHAB_EL_JOKER" target="_blank" rel="noopener">@MOHAB_EL_JOKER</a>';
     app.appendChild(f);
@@ -487,8 +488,27 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
+  var VERSION = 'v84';
   var paperView = 'train';
+  var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
+
+  function newExamState(pk, p) {
+    return {
+      pid: pk, answers: {}, texts: {},
+      left: durMin(p && p.header && p.header['الزمن']) * 60,
+      timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0
+    };
+  }
+  /* بداية محاولة جديدة على نفس الورقة */
+  function startAttempt(g, s, pid) {
+    var sb = subj(g, s), p = null;
+    if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
+    clearExamTimer();
+    paperView = 'exam';
+    examState = newExamState((CUR_TERM === 't2' ? 't2' : 't1') + ':' + pid, p);
+    renderPaper(g, s, pid);
+  }
 
   function toNum(x) {
     var t = String(x || '').replace(/[\u0660-\u0669]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 1632 + 48); });
@@ -514,8 +534,11 @@
     if (!p) { app.innerHTML = header('امتحان', '', '#/' + g + T() + '/' + s + '/exam') + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
     clearExamTimer();
     var pk = (CUR_TERM === 't2' ? 't2' : 't1') + ':' + pid;
-    if (examState.pid !== pk) {
-      examState = { pid: pk, answers: {}, texts: {}, left: durMin(p.header && p.header['الزمن']) * 60, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
+    if (freshPaperEntry) {
+      freshPaperEntry = false;
+      examState = newExamState(pk, p);
+    } else if (examState.pid !== pk) {
+      examState = newExamState(pk, p);
     }
     if (paperView === 'exam' && examState.submitted) { renderExamResult(g, s, p); return; }
 
@@ -618,9 +641,12 @@
   function wireModes(g, s, pid) {
     Array.prototype.forEach.call(app.querySelectorAll('.mode'), function (b) {
       b.onclick = function () {
-        paperView = b.dataset.mode;
+        var want = b.dataset.mode;
+        if (want === paperView && !examState.submitted) return;
+        if (want === 'exam') { startAttempt(g, s, pid); return; }
+        paperView = 'train';
+        examState.submitted = false;
         clearExamTimer();
-        if (paperView === 'train') examState.submitted = false;
         renderPaper(g, s, pid);
       };
     });
@@ -686,7 +712,7 @@
     var body = '<div class="wrap">' +
       '<div class="paperhead"><div class="paper-title">' + esc(p.title) + '</div>' +
       '<table class="paper-table">' + rows + '</table>' +
-      '<div class="modes"><button class="mode on" data-mode="exam">امتحان</button></div></div>' +
+      '<div class="modes"><button class="mode on" data-mode="exam" id="restart">🔁 ابدأ الامتحان من جديد</button></div></div>' +
       '<div class="result"><div class="rbig">' + esc(String(Math.round(examState.total))) + ' من ' + esc(String(Math.round(examState.mcqTotal))) + '</div>' +
       '<div class="rsub">درجة أسئلة الاختيار من متعدد · ' + pct + '% · ' + verdict + '</div>' +
       '<div class="rsub">الوقت اللي خدته: ' + fmtClock(examState.used) + '</div>' +
@@ -724,11 +750,9 @@
     body += '</div>';
     app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + T() + '/' + s + '/exam') + body;
     var ag = app.querySelector('#again');
-    if (ag) ag.onclick = function () {
-      examState = { pid: (CUR_TERM === 't2' ? 't2' : 't1') + ':' + p.id, answers: {}, texts: {}, left: durMin(head['الزمن']) * 60, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
-      paperView = 'exam';
-      renderPaper(g, s, p.id);
-    };
+    if (ag) ag.onclick = function () { startAttempt(g, s, p.id); };
+    var rs = app.querySelector('#restart');
+    if (rs) rs.onclick = function () { startAttempt(g, s, p.id); };
     var tt = app.querySelector('#totrain');
     if (tt) tt.onclick = function () { paperView = 'train'; examState.submitted = false; renderPaper(g, s, p.id); };
   }
@@ -779,7 +803,20 @@
     });
   }
 
+  function crash(e) {
+    try { console.error(e); } catch (x) {}
+    app.innerHTML = header('حصل خطأ', 'الصفحة دي مش راضية تفتح', '#/') +
+      '<div class="wrap"><div class="empty">حصل خطأ غير متوقع في الصفحة دي.<br><br>' +
+      '<button class="btn" id="crashreload">حدّث التطبيق</button> <a class="btn ghost" href="#/">الرئيسية</a></div></div>';
+    decorate();
+    var b = document.getElementById('crashreload');
+    if (b) b.onclick = function () { location.reload(); };
+  }
+
   function route() {
+    try { routeNow(); } catch (e) { crash(e); }
+  }
+  function routeNow() {
     var h = (location.hash || '#/').replace(/^#\/?/, '');
     var p = h ? h.split('/') : [];
     window.scrollTo(0, 0);
@@ -802,7 +839,7 @@
     if (!g) renderHome();
     else if (!rest.length) renderTermPicker(g);
     else if (rest.length === 1) renderSubject(g, rest[0]);
-    else if (rest[1] === 'exam' && rest[2]) renderPaper(g, rest[0], rest[2]);
+    else if (rest[1] === 'exam' && rest[2]) { freshPaperEntry = true; renderPaper(g, rest[0], rest[2]); }
     else if (rest[1] === 'exam') renderExamList(g, rest[0]);
     else renderLesson(g, rest[0], rest[1]);
     decorate();
@@ -823,9 +860,38 @@
     document.getElementById('instx').onclick = function () { d.remove(); };
   });
 
+  window.addEventListener('error', function () {
+    try {
+      if (document.querySelector('.crashbar')) return;
+      var b = document.createElement('div');
+      b.className = 'crashbar';
+      b.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:#7f1d1d;color:#fff;padding:10px 14px;font-size:14px;text-align:center;z-index:99';
+      b.innerHTML = 'حصل خطأ غير متوقع — <button id="crashreload2" style="background:#fff;color:#7f1d1d;border:0;border-radius:8px;padding:6px 12px;font-family:inherit;font-weight:700">حدّث التطبيق</button>';
+      document.body.appendChild(b);
+      document.getElementById('crashreload2').onclick = function () { location.reload(); };
+    } catch (e) {}
+  });
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      var reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloaded) return;
+        reloaded = true;
+        try { location.reload(); } catch (e) {}
+      });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        try { reg.update(); } catch (e) {}
+        reg.addEventListener('updatefound', function () {
+          var w = reg.installing;
+          if (!w) return;
+          w.addEventListener('statechange', function () {
+            if (w.state === 'installed' && navigator.serviceWorker.controller) {
+              try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+            }
+          });
+        });
+      }).catch(function () {});
     });
   }
 })();
