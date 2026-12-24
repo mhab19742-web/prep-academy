@@ -10,7 +10,7 @@
 
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  var MATH_RUN = /([0-9\u0660-\u0669][0-9\u0660-\u0669\s+\-\u2212×÷=√\/.,()%^²³°≈]{1,})/g;
+  var MATH_RUN = /([0-9\u0660-\u0669√(][0-9\u0660-\u0669\s+\-\u2212×÷=√\/.,()%^²³°≈]{1,})/g;
   function mt(s) {
     return esc(s).replace(MATH_RUN, function (m) {
       if (!/[=+×÷√≈^]/.test(m) || m.length < 3) return m;
