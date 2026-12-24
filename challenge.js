@@ -289,7 +289,7 @@
     intro();
   };
   function fail(mount, msg) {
-    mount.innerHTML = header('تحدي صاحبك', '', '#/challenge') +
+    mount.innerHTML = header('تحدي صاحبك', 'اللينك مش مظبوط', '#/challenge') +
       '<div class="wrap"><div class="empty">' + esc(msg) + '</div>' +
       '<button class="btn" onclick="location.hash=\'#/challenge\'">ابدأ تحدي جديد ⚔️</button></div>';
   }
