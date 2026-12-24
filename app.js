@@ -79,8 +79,8 @@
   }
   function blk(x, sb) {
     var t = esc(x);
-    if (sb === 'ma' || sb === 'sc') return mathBlocks(toAscii(t));
     if (sb === 'en') return enBlocks(t);
+    if (sb === 'ma' || sb === 'sc') return '<p>' + wrapMath(toAscii(t)) + '</p>';
     return '<p>' + t + '</p>';
   }
   function txt(x, sb) {
@@ -235,7 +235,7 @@
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
       '<div class="explain">' + l.explain.map(function (p) { return blk(p, s); }).join('') + '</div>' +
-      '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + blk(k, s) + '</li>'; }).join('') + '</ul></div>';
+      '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + txt(k, s) + '</li>'; }).join('') + '</ul></div>';
     if (l.quiz && l.quiz.length) {
       body += '<h2 class="sec">✍️ كويز سريع</h2>';
       l.quiz.forEach(function (q, qi) {
