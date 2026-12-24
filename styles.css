@@ -191,3 +191,11 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
 .jk-link{display:inline-block;margin-top:8px;color:#fca5a5;font-size:14px;text-decoration:none;border-bottom:1px dashed rgba(252,165,165,.5);padding-bottom:2px}
 .jk-row.me .jk-link{color:#fff;border-bottom-color:rgba(255,255,255,.6)}
 .jk-searchbtn{background:transparent;border:0;cursor:pointer;font-family:inherit;padding:0}
+/* ===== أدوات الدرس ===== */
+.ltools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 6px}
+.ltool{background:#b91c1c;border:1px solid #b91c1c;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;font-family:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;line-height:1.4}
+.ltool.ghost2{background:#141417;border-color:#27272a;color:#e4e4e7;font-weight:500}
+.ltool:active{transform:translateY(1px)}
+.lread-note{font-size:12.5px;color:#fca5a5;margin:2px 2px 8px}
+.sent.reading,.explain p.reading,.keys li.reading{background:rgba(239,68,68,.22);border-radius:6px;box-shadow:0 0 0 3px rgba(239,68,68,.22)}
+@media(max-width:520px){.ltool{font-size:13.5px;padding:9px 12px}}
