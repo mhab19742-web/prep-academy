@@ -239,7 +239,7 @@
     var cards = SUBJECTS.filter(function (s) { return d.subjects && d.subjects[s]; }).map(function (s) {
       var sb = d.subjects[s];
       var done = sb.lessons.filter(function (l) { return state.done[g + '/' + s + '/' + l.id]; }).length;
-      return '<a class="card" href="#/' + g + '/' + s + '"><div class="row">' +
+      return '<a class="card" href="#/' + g + T() + '/' + s + '"><div class="row">' +
         '<div class="ico">' + sb.icon + '</div>' +
         '<div><h3>' + esc(sb.name) + '</h3><div class="meta">' + sb.lessons.length + ' دروس + امتحان نموذجي</div></div>' +
         '<span class="chev">‹</span></div>' +
@@ -760,7 +760,7 @@
     CUR_TERM = term;
     if (!g) renderHome();
     else if (!rest.length) renderTermPicker(g);
-    else if (rest.length === 1) renderGrade(g);
+    else if (rest.length === 1) renderSubject(g, rest[0]);
     else if (rest[1] === 'exam' && rest[2]) renderPaper(g, rest[0], rest[2]);
     else if (rest[1] === 'exam') renderExamList(g, rest[0]);
     else renderLesson(g, rest[0], rest[1]);
