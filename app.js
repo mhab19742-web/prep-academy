@@ -217,6 +217,12 @@
       '<h2 class="sec">📚 المواد بالصفوف التلاتة</h2>' +
       '<p class="sub">نفس المادة في الصفوف التلاتة جنب بعض: على الشاشة الكبيرة في صف واحد، وعلى الموبايل تحت بعض.</p>' +
       subjGroups() +
+      '<h2 class="sec">📈 سجلي</h2>' +
+      '<p class="sub">درجاتك في كل امتحان وكويز، أحسن نتيجة، وشريط تقدمك في كل مادة — كلها محفوظة على جهازك.</p>' +
+      '<div class="grid"><a class="card grade" href="#/me"><div class="row">' +
+      '<div class="ico">📈</div><div><h3>سجلي</h3>' +
+      '<div class="meta">نتايج · متوسط · أحسن نتيجة · سلسلة أيام</div></div>' +
+      '<span class="chev">‹</span></div></a></div>' +
       '<h2 class="sec">⚔️ تحدي صاحبك</h2>' +
       '<p class="sub">اختار مادة، جاوب ١٠ أسئلة، وابعت اللينك لصاحبك — واللي يكسب ياخد شهادة.</p>' +
       '<div class="grid"><a class="card grade" href="#/challenge"><div class="row">' +
@@ -412,7 +418,7 @@
     app.innerHTML = header(sb.name, l.title, '#/' + g + T() + '/' + s) + body;
     wireReader();
 
-    var answers = {}, total = l.quiz ? l.quiz.length : 0;
+    var answers = {}, quizSaved = false, total = l.quiz ? l.quiz.length : 0;
     Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (btn) {
       btn.addEventListener('click', function () {
         var qi = +btn.dataset.q, oi = +btn.dataset.o, q = l.quiz[qi];
@@ -432,13 +438,18 @@
           var sc = app.querySelector('.score');
           sc.hidden = false;
           sc.textContent = 'نتيجتك: ' + right + ' من ' + total + (right === total ? ' — ممتاز! 🎉' : ' — راجع الدرس تاني وجرّب.');
+          if (!quizSaved && window.PROG) {
+            quizSaved = true;
+            try { window.PROG.record({ kind: 'quiz', g: g, s: s, t: CUR_TERM, title: l.title, score: right, total: total }); } catch (e) {}
+          }
         }
       });
     });
     var md = document.getElementById('markdone');
     if (md) md.addEventListener('click', function () {
       var k = g + '/' + s + '/' + l.id;
-      if (state.done[k]) delete state.done[k]; else state.done[k] = 1;
+      if (state.done[k]) delete state.done[k];
+      else { state.done[k] = 1; if (window.PROG) { try { window.PROG.touch(); } catch (e) {} } }
       save(); renderLesson(g, s, id);
     });
   }
@@ -640,6 +651,13 @@
     examState.mcqTotal = mcqTotal;
     examState.used = durMin(p.header && p.header['الزمن']) * 60 - Math.max(0, examState.left);
     examState.submitted = true;
+    examState.prevBest = null;
+    if (window.PROG) {
+      try {
+        examState.prevBest = window.PROG.best(g, s, CUR_TERM, p.id);
+        window.PROG.record({ kind: 'exam', g: g, s: s, t: CUR_TERM, pid: p.id, title: p.title, score: examState.total, total: examState.mcqTotal, used: examState.used });
+      } catch (e) {}
+    }
     renderExamResult(g, s, p);
   }
 
@@ -658,6 +676,9 @@
       '<div class="result"><div class="rbig">' + esc(String(Math.round(examState.total))) + ' من ' + esc(String(Math.round(examState.mcqTotal))) + '</div>' +
       '<div class="rsub">درجة أسئلة الاختيار من متعدد · ' + pct + '% · ' + verdict + '</div>' +
       '<div class="rsub">الوقت اللي خدته: ' + fmtClock(examState.used) + '</div>' +
+      '<div class="rsub">' + (examState.prevBest
+        ? 'أحسن نتيجة ليك قبل كده في نفس الورقة: <b>' + esc(String(Math.round(examState.prevBest.score))) + ' من ' + esc(String(Math.round(examState.prevBest.total))) + '</b>'
+        : 'أول مرة تحل الورقة دي — دي نتيجتك الأولى فيها.') + '</div>' +
       '<div class="rnote">الأسئلة المقالية بتتصحح بمقارنة إجابتك بالإجابة النموذجية في المراجعة تحت.</div>' +
       '<div class="rbtns"><button class="mode on" id="again">حل تاني</button>' +
       '<button class="mode" id="totrain">رجّع لوضع التدريب</button></div></div>';
@@ -751,6 +772,7 @@
     try { if (reader.on) stopReader(); else window.speechSynthesis.cancel(); } catch (e) {}
     if (h === 'ai' && window.renderAskJoker) { window.renderAskJoker(app); decorate(); return; }
     if (window.renderChallenge && (p[0] === 'challenge' || p[0] === 'c')) { window.renderChallenge(app, p); decorate(); return; }
+    if (window.PROG && p[0] === 'me') { window.PROG.renderHistory(app, header); decorate(); return; }
     var g = null, term = 't1', rest = [];
     if (p[0] && GRADE_TITLES[p[0]]) {
       g = p[0];
