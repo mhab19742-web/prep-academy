@@ -275,6 +275,14 @@
   }
   function stopSpeak() { try { window.speechSynthesis.cancel(); } catch (e) {} }
 
+  function md(t) {
+    return String(t)
+      .replace(/\*\*(.+?)\*\*/g, '$1')
+      .replace(/__(.+?)__/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/^#{1,6}\s*/gm, '')
+      .replace(/\*+/g, '');
+  }
   function bubble(m) {
     var row = el('div', 'jk-row ' + (m.role === 'me' ? 'me' : 'joker'));
     var b = el('div', 'jk-bub');
@@ -288,7 +296,7 @@
       b.appendChild(el('div', 'jk-file', '📎 ' + esc(m.name || 'ملف')));
     }
     if (m.text && m.kind !== 'voice') {
-      String(m.text).split('\n').forEach(function (line) {
+      md(String(m.text)).split('\n').forEach(function (line) {
         if (line.trim()) b.appendChild(el('p', null, esc(line)));
       });
     }
