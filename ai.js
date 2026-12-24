@@ -158,7 +158,6 @@
 
   /* ======= نقطة التوصيل الوحيدة: askJoker(payload) ======= */
   /* ====== الموديل (Pollinations — من غير مفتاح) ====== */
-  var MODEL_URL = 'https://text.pollinations.ai/openai';
   var SYSTEM = 'انت مساعد ودود اسمه «الجوكر»، بتتكلم مصري بسيط، وبتساعد طالب في الإعدادي. '
     + 'جاوب على أي سؤال ييجي: دراسي أو عام أو كلام عادي. '
     + 'لو حد سلّم عليك أو قال «عامل إيه» رد عليه رد إنساني طبيعي وسأله هو عامل إيه أو ساعده في اللي محتاجه. '
@@ -166,13 +165,6 @@
     + 'فقرات قصيرة، من غير حشو، ومتألّفش معلومة.';
 
   var PROVIDERS = [
-    {
-      name: 'pollinations',
-      url: 'https://text.pollinations.ai/openai',
-      build: function (q) {
-        return { model: 'openai-fast', private: true, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: q }] };
-      }
-    },
     {
       name: 'ovh',
       url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
