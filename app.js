@@ -41,14 +41,21 @@
     return out || '<p></p>';
   }
   function mathBlocks(t) {
-    var out = '', buf = '', run = '', i, n = t.length;
-    function isAr(c) { return /[\u0621-\u064A]/.test(c || ''); }
-    function isMathCh(c, prev, next) {
-      if (/[0-9\u00b2\u00b3]/.test(c)) return true;
-      if ('+\u2212-\u00d7\u00f7=\u221a()%^\/<>\u2248.'.indexOf(c) >= 0) return true;
-      if (c === ' ') return true;
-      if (isAr(c) && c !== '\u0648' && c !== '\u0627') return !(isAr(prev) || isAr(next));
-      return false;
+    var out = '', buf = '', run = '';
+    var toks = [], re = /[\u0621-\u064A\u064B-\u0652]+/g, last = 0, m;
+    while ((m = re.exec(t))) {
+      if (m.index > last) toks.push({ ar: false, s: t.slice(last, m.index) });
+      toks.push({ ar: true, s: m[0] });
+      last = m.index + m[0].length;
+    }
+    if (last < t.length) toks.push({ ar: false, s: t.slice(last) });
+    function isMathTok(i) {
+      var tk = toks[i];
+      if (!tk.ar) return true;
+      if (tk.s.length > 2) return false;
+      var pv = toks[i - 1], nx = toks[i + 1];
+      var ctx = ((pv && !pv.ar) ? pv.s : '') + ' ' + ((nx && !nx.ar) ? nx.s : '');
+      return /[=+\u2212\u00d7\u00f7\u221a0-9]/.test(ctx);
     }
     function flushBuf() { if (buf.trim()) out += '<p>' + buf.trim() + '</p>'; buf = ''; }
     function flushRun() {
@@ -59,13 +66,13 @@
       var o = (r.match(/[=+\u2212\u00d7\u00f7\u221a]/g) || []).length;
       if (o >= 1 && (d >= 2 || /[\u00b2\u00b3=\u221a]/.test(r)) && r.length >= 5) {
         flushBuf();
-        out += '<div class="mthline" dir="ltr">' + r + '</div>';
+        var inner = r.replace(/[\u0621-\u064A\u064B-\u0652]+/g, '<span dir="rtl" style="unicode-bidi:isolate">$&</span>');
+        out += '<div class="mthline" dir="ltr">' + inner + '</div>';
       } else { buf += raw; }
     }
-    for (i = 0; i < n; i++) {
-      var c = t.charAt(i);
-      if (isMathCh(c, t.charAt(i - 1), t.charAt(i + 1))) run += c;
-      else { flushRun(); buf += c; }
+    for (var i = 0; i < toks.length; i++) {
+      if (isMathTok(i)) run += toks[i].s;
+      else { flushRun(); buf += toks[i].s; }
     }
     flushRun(); flushBuf();
     return out || '<p></p>';
