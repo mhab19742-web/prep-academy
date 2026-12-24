@@ -3,7 +3,7 @@
   var KEY = 'mzakra-prep-progress-v1';
   var DONE_KEY = 'mzakra-prep-v1';
   var GRADES = { g1: 'الصف الأول الإعدادي', g2: 'الصف الثاني الإعدادي', g3: 'الصف الثالث الإعدادي' };
-  var SUBJ = { ar: 'اللغة العربية', en: 'English', st: 'الدراسات الاجتماعية', sc: 'العلوم', ma: 'الرياضيات' };
+  var SUBJ = { ar: 'اللغة العربية', en: 'English', st: 'الدراسات الاجتماعية', sc: 'العلوم', ma: 'الرياضيات', full: 'امتحان شامل' };
   var TERM = { t1: 'الترم الأول', t2: 'الترم الثاني' };
   var KIND = { exam: 'امتحان', quiz: 'كويز', study: 'مذاكرة' };
 
