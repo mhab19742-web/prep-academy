@@ -159,9 +159,11 @@
   /* ======= نقطة التوصيل الوحيدة: askJoker(payload) ======= */
   /* ====== الموديل (Pollinations — من غير مفتاح) ====== */
   var MODEL_URL = 'https://text.pollinations.ai/openai';
-  var SYSTEM = 'انت «الجوكر»، مدرّس مصري بيشرح لمنهج الإعدادي في مصر (أولى وتانية وتالتة إعدادي) في العربي والإنجليزي والدراسات والعلوم والرياضيات. '
-    + 'اتكلم بالمصري البسيط، فقرات قصيرة، مثال محلول لو السؤال حسابي أو علمي، وخطوات مرقّمة لو الحل على خطوات. '
-    + 'خليك مختصر: من ٣ لـ ٨ فقرات. متألّفش معلومة، ولو مش متأكد قول كده.';
+  var SYSTEM = 'انت مساعد ودود اسمه «الجوكر»، بتتكلم مصري بسيط، وبتساعد طالب في الإعدادي. '
+    + 'جاوب على أي سؤال ييجي: دراسي أو عام أو كلام عادي. '
+    + 'لو حد سلّم عليك أو قال «عامل إيه» رد عليه رد إنساني طبيعي وسأله هو عامل إيه أو ساعده في اللي محتاجه. '
+    + 'لو السؤال دراسي اشرح ببساطة وبمثال، ولو الحل على خطوات رقّمها. '
+    + 'فقرات قصيرة، من غير حشو، ومتألّفش معلومة.';
 
   var PROVIDERS = [
     {
@@ -217,27 +219,13 @@
       var q = (payload && payload.text) || '';
       if (!q.trim()) return resolve({ text: 'اكتب سؤالك الأول.' });
 
-      var lesson = search(q)[0] || null;
-      var bonus = lesson
-        ? '\n\n📚 من المنهج: ' + lesson.title + ' — ' + lesson.label + '\n' + snippet(lesson, q)
-        : '';
-
       askModel(q).then(function (txt) {
+        resolve({ text: txt });
+      }).catch(function () {
         resolve({
-          text: txt + bonus,
-          link: lesson ? lesson.href : null,
-          linkText: lesson ? 'افتح الدرس: ' + lesson.title : null
+          text: 'مش قادر أوصل للموديل دلوقتي. جرّب تاني بعد شوية.',
+          searchFor: q
         });
-      }).catch(function (e) {
-        var why = e && e.status === 429 ? 'الطلبات كتير دلوقتي، ' :
-          e && e.status === 402 ? 'حد الطلبات خلص، ' : '';
-        var loc = localAnswer(q);
-        if (loc.link) {
-          loc.text = why + 'جاوبتك من دروس التطبيق:\n' + loc.text;
-        } else {
-          loc.text = why + 'الموديل مش رادّ دلوقتي، ومفيش درس فيه الكلام ده. جرّب تسأل بكلمة تانية أو بعد شوية.';
-        }
-        resolve(loc);
       });
     });
   };
@@ -319,6 +307,11 @@
       a.href = m.link;
       b.appendChild(a);
     }
+    if (m.searchFor) {
+      var sb2 = el('button', 'jk-link jk-searchbtn', 'أو دوّر في الدروس');
+      sb2.onclick = function () { runLessonSearch(m.searchFor); };
+      b.appendChild(sb2);
+    }
     row.appendChild(b);
     if (m.role !== 'me' && m.text) {
       var sp = el('button', 'jk-speak', '🔊');
@@ -334,7 +327,7 @@
     if (!list) return;
     list.innerHTML = '';
     if (!messages.length) {
-      list.appendChild(el('div', 'jk-empty', 'اسأل أي حاجة في المنهج — بالكتابة أو بالصوت — وأنا أدوّرلك على الدرس 👇'));
+      list.appendChild(el('div', 'jk-empty', 'ابعت رسالتك — بالكتابة أو بالصوت أو بصورة — وأنا هرد عليك 👇'));
     }
     messages.forEach(function (m) { list.appendChild(bubble(m)); });
     list.scrollTop = list.scrollHeight;
@@ -401,12 +394,17 @@
     window.askJoker({ kind: 'text', text: q }).then(function (res) {
       thinking.remove();
       var text = (res && res.text) || 'حصلت مشكلة، جرّب تاني.';
-      add({ role: 'joker', kind: 'text', text: text, link: res.link, linkText: res.linkText });
-      speak(text);
+      add({ role: 'joker', kind: 'text', text: text, link: res.link, linkText: res.linkText, searchFor: res.searchFor });
+      if (!res.searchFor) speak(text);
     }).catch(function () {
       thinking.remove();
       add({ role: 'joker', kind: 'text', text: 'حصلت مشكلة، جرّب تاني.' });
     });
+  }
+
+  function runLessonSearch(q) {
+    var res = localAnswer(q);
+    add({ role: 'joker', kind: 'text', text: res.text, link: res.link, linkText: res.linkText });
   }
 
   function micStart(btn, status) {
@@ -448,7 +446,7 @@
     root.innerHTML =
       '<header class="top"><div class="inner"><div>' +
       '<div class="brand"><span class="logo">🤖</span><span class="brand-name">اسأل الجوكر</span></div>' +
-      '<div class="tag">اكتب أو قول سؤالك · الجوكر بيدوّر في دروس التطبيق ويرد عليك بصوت عربي</div>' +
+      '<div class="tag">اكتب أو قول أي حاجة · الجوكر بيرد عليك بصوت عربي</div>' +
       '</div></div></header>' +
       '<div class="wrap jk-wrap">' +
       '<div class="jk-bar">' +
@@ -469,7 +467,7 @@
       '<input type="file" id="jk-img-in" accept="image/*" capture="environment" hidden>' +
       '<input type="file" id="jk-file-in" hidden>' +
       '</div>' +
-      '<div class="note">الجوكر بيرد بالموديل من غير أي مفتاح، ولو الموديل وقع أو الطلبات كتير بيرجع لدروس التطبيق ويقولك. الصور بتتقرا في المتصفح الأول، وأول صورة بتنزّل قارئ النص العربي مرة واحدة.</div>' +
+      '<div class="note">الجوكر بيرد بالموديل من غير أي مفتاح. لو الموديل وقع أو الطلبات كتير هيقولك وتقدر تدوّر في الدروس بنفسك. الصور بتتقرا في المتصفح الأول، وأول صورة بتنزّل قارئ النص العربي مرة واحدة.</div>' +
       '</div>';
 
     var ta = root.querySelector('#jk-text');
