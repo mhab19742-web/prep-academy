@@ -1,7 +1,7 @@
 window.DATA = window.DATA || {};
 window.DATA.g2 = window.DATA.g2 || { name: "الصف الثاني الإعدادي", subjects: {} };
 window.DATA.g2.subjects.ar = window.DATA.g2.subjects.ar || { name: "اللغة العربية", icon: "✒️" };
-window.DATA.g2.subjects.ar.intro = "منهج 2026/2027: الوحدات (انتمائي قوّتي، بيئتي مسؤوليتي، علم وقيم) بنصوصها ونحوها وإملائها وتعبيرها. ١٧ درس + ٦ أوراق امتحان على المنهج الكامل.";
+window.DATA.g2.subjects.ar.intro = "منهج 2026/2027: الوحدات (انتمائي قوّتي، بيئتي مسؤوليتي، علم وقيم) بنصوصها ونحوها وإملائها وتعبيرها. ٢٦ درس على المنهج الكامل + ٦ أوراق امتحان.";
 window.DATA.g2.subjects.ar.lessons = [
  {
   "id": "ar1",
