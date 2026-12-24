@@ -180,6 +180,7 @@
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
       '<a class="btn" href="#/g2/t2">حل امتحان جديد</a>' +
       '<a class="btn ghost" href="#/sync">↔️ انقل تقدمك لجهاز تاني</a>' +
+      '<a class="btn ghost" href="#/remind">⏰ تذكير المذاكرة</a>' +
       '<a class="btn ghost" href="#/">الرئيسية</a></div></div>';
     mount.innerHTML = head_ + body;
   }
