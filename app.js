@@ -40,6 +40,29 @@
     flush();
     return out || '<p></p>';
   }
+  var MATH_LINE = /[0-9√(][0-9\s+\-\u2212×÷=√()\/.,%^²³°<>≈:]{7,}/g;
+  function mathBlocks(t) {
+    var out = '', buf = '', last = 0, m;
+    var re = new RegExp(MATH_LINE.source, 'g');
+    while ((m = re.exec(t)) !== null) {
+      var run = m[0];
+      if (!/[=√]/.test(run)) continue;
+      buf += t.slice(last, m.index);
+      if (buf.trim()) out += '<p>' + buf.trim() + '</p>';
+      buf = '';
+      out += '<div class="mthline" dir="ltr">' + run.trim() + '</div>';
+      last = m.index + run.length;
+    }
+    buf += t.slice(last);
+    if (buf.trim()) out += '<p>' + buf.trim() + '</p>';
+    return out || '<p></p>';
+  }
+  function blk(x, sb) {
+    var t = esc(x);
+    if (sb === 'ma' || sb === 'sc') return mathBlocks(toAscii(t));
+    if (sb === 'en') return enBlocks(t);
+    return '<p>' + t + '</p>';
+  }
   function txt(x, sb) {
     var t = esc(x);
     if (!sb) return t;
@@ -191,7 +214,7 @@
     if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
-      '<div class="explain">' + l.explain.map(function (p) { return para(p, s); }).join('') + '</div>' +
+      '<div class="explain">' + l.explain.map(function (p) { return blk(p, s); }).join('') + '</div>' +
       '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + txt(k, s) + '</li>'; }).join('') + '</ul></div>';
     if (l.quiz && l.quiz.length) {
       body += '<h2 class="sec">✍️ كويز سريع</h2>';
@@ -283,7 +306,7 @@
           answers.push({ n: n, a: it.o[it.a], why: it.why });
         } else {
           body += '<button class="reveal" data-rev="' + si + '-' + ii + '">اعرض الإجابة النموذجية</button>' +
-            '<div class="answer" hidden>' + txt(it.ans, s) + '</div>';
+            '<div class="answer" hidden>' + blk(it.ans, s) + '</div>';
           answers.push({ n: n, a: it.ans });
         }
         body += '</div>';
@@ -291,7 +314,7 @@
       body += '</div>';
     });
     body += '<div class="modelans"><h3>الإجابة النموذجية</h3>' +
-      answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + txt(x.a, s) + (x.why ? ' — ' + txt(x.why, s) : '') + '</div>'; }).join('') +
+      answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + blk(x.a, s) + (x.why ? ' — ' + txt(x.why, s) : '') + '</div>'; }).join('') +
       '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div></div>';
     app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + '/' + s + '/exam') + body;
 
