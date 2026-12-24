@@ -234,12 +234,110 @@
       '<div class="grid">' + list + '</div>' + examCard + '</div>';
   }
 
+  /* ===== قارئ الدرس: صوت عربي جملة جملة مع تظليل ===== */
+  var reader = { units: [], i: 0, on: false, paused: false };
+
+  function stopReader() {
+    reader.on = false; reader.paused = false; reader.i = 0;
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+    Array.prototype.forEach.call(app.querySelectorAll('.sent.reading, .reading'), function (e) { e.classList.remove('reading'); });
+    var pb = app.querySelector('#pausebtn'); if (pb) { pb.hidden = true; pb.textContent = '⏸ وقف مؤقت'; }
+    var rb = app.querySelector('#readbtn'); if (rb) rb.textContent = '🔊 اسمع الدرس';
+  }
+
+  function buildUnits() {
+    var els = [].slice.call(app.querySelectorAll('.explain p, .keys li'));
+    var units = [];
+    els.forEach(function (el) {
+      if (!el.children.length) {
+        var txt = el.textContent;
+        var parts = txt.match(/[^.!؟\n]+[.!؟]*/g) || [txt];
+        el.innerHTML = parts.map(function (x) { return '<span class="sent">' + esc(x) + '</span>'; }).join('');
+        [].slice.call(el.querySelectorAll('.sent')).forEach(function (sp) {
+          var t = sp.textContent.trim();
+          if (t.length > 1) units.push({ el: sp, text: t });
+        });
+      } else {
+        var t2 = el.textContent.trim();
+        if (t2.length > 1) units.push({ el: el, text: t2 });
+      }
+    });
+    return units;
+  }
+
+  function pickArabicVoice() {
+    var vs = (window.speechSynthesis && window.speechSynthesis.getVoices()) || [];
+    for (var i = 0; i < vs.length; i++) { if (/^ar/i.test(vs[i].lang)) return vs[i]; }
+    return null;
+  }
+
+  function speakUnit() {
+    if (!reader.on) return;
+    if (reader.i >= reader.units.length) { stopReader(); return; }
+    var u = reader.units[reader.i];
+    Array.prototype.forEach.call(app.querySelectorAll('.reading'), function (e) { e.classList.remove('reading'); });
+    u.el.classList.add('reading');
+    try { u.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { u.el.scrollIntoView(); }
+    var utt = new SpeechSynthesisUtterance(u.text);
+    utt.lang = 'ar-EG';
+    var v = pickArabicVoice();
+    if (v) utt.voice = v;
+    utt.rate = 0.98;
+    utt.onend = function () { if (!reader.on) return; reader.i++; setTimeout(speakUnit, 60); };
+    utt.onerror = function () { if (!reader.on) return; reader.i++; setTimeout(speakUnit, 60); };
+    try { window.speechSynthesis.speak(utt); } catch (e) { stopReader(); }
+  }
+
+  function wireReader() {
+    var btn = app.querySelector('#readbtn');
+    var pb = app.querySelector('#pausebtn');
+    var note = app.querySelector('#readnote');
+    if (!btn) return;
+    if (!('speechSynthesis' in window)) {
+      btn.disabled = true;
+      btn.textContent = '🔇 الصوت مش مدعوم هنا';
+      return;
+    }
+    btn.onclick = function () {
+      if (reader.on) { stopReader(); return; }
+      var v = pickArabicVoice();
+      if (!v) {
+        note.hidden = false;
+        note.textContent = 'مفيش صوت عربي على الجهاز ده — لو سمعت نطق غريب جرّب تنزّل صوت عربي من إعدادات الجهاز.';
+      } else { note.hidden = true; }
+      reader.units = buildUnits();
+      if (!reader.units.length) return;
+      reader.i = 0; reader.on = true; reader.paused = false;
+      btn.textContent = '⏹ وقف القراية';
+      pb.hidden = false; pb.textContent = '⏸ وقف مؤقت';
+      speakUnit();
+    };
+    pb.onclick = function () {
+      if (!reader.on) return;
+      if (reader.paused) {
+        try { window.speechSynthesis.resume(); } catch (e) {}
+        reader.paused = false; pb.textContent = '⏸ وقف مؤقت';
+      } else {
+        try { window.speechSynthesis.pause(); } catch (e) {}
+        reader.paused = true; pb.textContent = '▶️ كمّل';
+      }
+    };
+  }
+
   function renderLesson(g, s, id) {
     var sb = subj(g, s); var l = null;
     if (sb) sb.lessons.forEach(function (x) { if (x.id === id) l = x; });
     if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
+    var ytQuery = l.title + ' ' + gradeWord(g) + ' إعدادي ' + SUBJ_TITLES[s];
+    var ytHref = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytQuery);
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
+      '<div class="ltools">' +
+      '<button class="ltool" id="readbtn">🔊 اسمع الدرس</button>' +
+      '<button class="ltool ghost2" id="pausebtn" hidden>⏸ وقف مؤقت</button>' +
+      '<a class="ltool ghost2" href="' + ytHref + '" target="_blank" rel="noopener">🎬 شوف شرح بالفيديو</a>' +
+      '</div>' +
+      '<div class="lread-note" id="readnote" hidden></div>' +
       '<div class="explain">' + l.explain.map(function (p) { return blk(p, s); }).join('') + '</div>' +
       '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + txt(k, s) + '</li>'; }).join('') + '</ul></div>';
     if (l.quiz && l.quiz.length) {
@@ -257,6 +355,7 @@
       (state.done[g + '/' + s + '/' + l.id] ? '✅ الدرس متسجل كمذاكرة (دوس للإلغاء)' : 'علّم الدرس كمذاكرة') + '</button>' +
       '<div class="note">ذاكر الدرس كويس قبل الكويز. تقدر ترجع لأي درس في أي وقت.</div></div>';
     app.innerHTML = header(sb.name, l.title, '#/' + g + '/' + s) + body;
+    wireReader();
 
     var answers = {}, total = l.quiz ? l.quiz.length : 0;
     Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (btn) {
@@ -422,6 +521,7 @@
     var h = (location.hash || '#/').replace(/^#\/?/, '');
     var p = h ? h.split('/') : [];
     window.scrollTo(0, 0);
+    try { if (reader.on) stopReader(); else window.speechSynthesis.cancel(); } catch (e) {}
     if (h === 'ai' && window.renderAskJoker) { window.renderAskJoker(app); decorate(); return; }
     if (p.length === 0 || !p[0] || !GRADE_TITLES[p[0]]) renderHome();
     else if (p.length === 1) renderGrade(p[0]);
