@@ -171,7 +171,7 @@
         '<h3 style="font-size:16.5px;margin:6px 0">' + esc(r.title || '') + '</h3>' +
         '<div class="meta">' + esc(fmtDate(r.ts)) + (r.kind === 'exam' && r.used ? ' · الوقت: ' + esc(fmtClock(r.used)) : '') + '</div></div>' +
         '<div style="text-align:center;min-width:92px">' +
-        '<div style="font-size:24px;font-weight:800;color:' + color + '">' + (r.score) + ' / ' + (r.total) + '</div>' +
+        '<div dir="ltr" style="font-size:24px;font-weight:800;color:' + color + '">' + (r.score) + ' / ' + (r.total) + '</div>' +
         '<div class="meta">' + (p === null ? '' : p + '%') + '</div></div></div></div>';
     });
     body += '</div>' +
