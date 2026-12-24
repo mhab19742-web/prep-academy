@@ -150,7 +150,17 @@
       if (y.score !== x.score) return y.score - x.score;
       return (x.e.type === 'lesson' ? 0 : 1) - (y.e.type === 'lesson' ? 0 : 1);
     });
-    return { items: all, ws: ws, loose: loose.length && !strict.length };
+    var partial = [];
+    if (!all.length && ws.length) {
+      idx.forEach(function (e) {
+        var hit = 0;
+        ws.forEach(function (w) { if (e.nt.indexOf(w) >= 0 || e.nb.indexOf(w) >= 0) hit++; });
+        if (hit) partial.push({ e: e, score: hit * 10 + (e.nt.indexOf(ws[0]) >= 0 ? 5 : 0) });
+      });
+      partial.sort(function (x, y) { return y.score - x.score; });
+      partial = partial.slice(0, 12);
+    }
+    return { items: all, ws: ws, loose: loose.length && !strict.length, partial: partial };
   }
 
   function suggestions(q) {
@@ -207,11 +217,13 @@
       var res = search(qq);
       var items = res.items;
       if (!items.length) {
-        var sug = suggestions(qq);
+        var sug = res.partial.length ? res.partial.map(function (x) { return x.e; }) : suggestions(qq);
         out.innerHTML = '<div class="empty" style="margin-top:16px"><b>مفيش نتايج</b> لـ «' + esc(qq) + '».<br>' +
           (res.loose ? 'جرّب تشيل «ال» من أول الكلمة.<br>' : '') +
           'قرّب الكلمة أو جرّب كلمة تانية من الدرس.</div>' +
-          (sug.length ? '<h2 class="sec">أقرب حاجة موجودة</h2>' + sug.map(function (e) { return card(e, []); }).join('') : '');
+          (sug.length
+            ? '<h2 class="sec">أقرب حاجة موجودة</h2>' + sug.map(function (e) { return card(e, res.ws); }).join('')
+            : '<div class="note">جرّب كلمة من العنوان زي: <a href="#/search/' + encodeURIComponent('الهمزة') + '">الهمزة</a> · <a href="#/search/' + encodeURIComponent('الطاقة') + '">الطاقة</a> · <a href="#/search/' + encodeURIComponent('المعادلة') + '">المعادلة</a></div>');
         return;
       }
       var lessons = items.filter(function (x) { return x.e.type === 'lesson'; });
