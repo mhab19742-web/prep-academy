@@ -1,4 +1,4 @@
-const CACHE = 'mzakra-prep-v57';
+const CACHE = 'mzakra-prep-v58';
 const ASSETS = ['./', './index.html', './app.js', './styles.css', './manifest.webmanifest',
   './ex1ar.js', './ex1en.js', './g1en.js', './ex1en2.js', './g2sc.js', './g1sc.js', './ex1sc.js', './ex1sc2.js', './ex2sc.js', './g3sc.js', './g3sc2.js', './ex3sc2.js', './g1a.js', './g1ar.js', './g1ma.js', './g1st.js', './ex1st.js', './g1b.js', './g2a.js', './g2ar.js', './g2ar2.js', './g2ar3.js', './g3ma.js', './g3en.js', './g3ar.js', './g2en.js', './g2st.js', './g2ma.js', './ex2ar2.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js', './ex3ar.js', './ex3en.js', './ex3st.js', './g3st.js', './ex3st2.js', './ex3sc.js', './ex3ma.js',
   './icon-red-512.png'];
