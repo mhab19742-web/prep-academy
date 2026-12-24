@@ -108,6 +108,7 @@
         'لو كنت بتحل قبل كده ومش لاقي حاجة، يبقى المتصفح مسح التخزين — مفيش داتا قديمة ممكن نرجّعها، وده الوضع الحقيقي مش عطل.</div>' +
         '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
         '<a class="btn" href="#/g2/t2">ابدأ من المواد</a>' +
+        '<a class="btn ghost" href="#/sync">↔️ عندك تقدم على جهاز تاني؟</a>' +
         '<a class="btn ghost" href="#/challenge">تحدي صاحبك</a></div></div>';
       return;
     }
@@ -178,6 +179,7 @@
       '<div class="note">الترتيب مع طلبة تانيين مش ممكن من غير سيرفر وحسابات — التطبيق بيشتغل على جهازك لوحده، فالأرقام اللي فوق كلها لك انت بس على الجهاز ده.</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
       '<a class="btn" href="#/g2/t2">حل امتحان جديد</a>' +
+      '<a class="btn ghost" href="#/sync">↔️ انقل تقدمك لجهاز تاني</a>' +
       '<a class="btn ghost" href="#/">الرئيسية</a></div></div>';
     mount.innerHTML = head_ + body;
   }
