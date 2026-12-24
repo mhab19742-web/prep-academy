@@ -134,7 +134,9 @@
       scored.push({ d: d, score: score + hits * 2 });
     });
     scored.sort(function (a, b) { return b.score - a.score; });
-    return scored.slice(0, 3).map(function (x) { return x.d; });
+    var lessons = scored.filter(function (x) { return x.d.kind === 'lesson'; });
+    var pick = lessons.length ? lessons : scored;
+    return pick.slice(0, 3).map(function (x) { return x.d; });
   }
 
   function snippet(d, q) {
