@@ -10,6 +10,13 @@
 
   function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  var MATH_RUN = /([0-9\u0660-\u0669][0-9\u0660-\u0669\s+\-\u2212×÷=√\/.,()%^²³°≈]{1,})/g;
+  function mt(s) {
+    return esc(s).replace(MATH_RUN, function (m) {
+      if (!/[=+×÷√≈^]/.test(m) || m.length < 3) return m;
+      return '<span class="mth" dir="ltr">' + m + '</span>';
+    });
+  }
   function grade(g) { return DATA[g] || null; }
   function subj(g, s) { var d = grade(g); return d && d.subjects ? d.subjects[s] : null; }
   function lessonsCount(g) {
@@ -148,14 +155,14 @@
     if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
-      '<div class="explain">' + l.explain.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
-      '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + esc(k) + '</li>'; }).join('') + '</ul></div>';
+      '<div class="explain">' + l.explain.map(function (p) { return '<p>' + mt(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + mt(k) + '</li>'; }).join('') + '</ul></div>';
     if (l.quiz && l.quiz.length) {
       body += '<h2 class="sec">✍️ كويز سريع</h2>';
       l.quiz.forEach(function (q, qi) {
-        body += '<div class="q" data-q="' + qi + '"><div class="qt">' + (qi + 1) + ') ' + esc(q.q) + '</div>';
+        body += '<div class="q" data-q="' + qi + '"><div class="qt">' + (qi + 1) + ') ' + mt(q.q) + '</div>';
         q.o.forEach(function (o, oi) {
-          body += '<button class="opt" data-q="' + qi + '" data-o="' + oi + '">' + esc(o) + '</button>';
+          body += '<button class="opt" data-q="' + qi + '" data-o="' + oi + '">' + mt(o) + '</button>';
         });
         body += '<div class="why" hidden></div></div>';
       });
@@ -180,7 +187,7 @@
         });
         var why = box.querySelector('.why');
         why.hidden = false;
-        why.innerHTML = '<b>' + (answers[qi] ? 'إجابة صح ✅' : 'إجابة غلط ❌') + '</b> ' + esc(q.why || '');
+        why.innerHTML = '<b>' + (answers[qi] ? 'إجابة صح ✅' : 'إجابة غلط ❌') + '</b> ' + mt(q.why || '');
         if (Object.keys(answers).length === total) {
           var right = Object.keys(answers).filter(function (k) { return answers[k]; }).length;
           var sc = app.querySelector('.score');
@@ -233,14 +240,14 @@
       if (sec.passage) body += '<div class="passage">' + esc(sec.passage) + '</div>';
       sec.items.forEach(function (it, ii) {
         var n = (si + 1) + '.' + (ii + 1);
-        body += '<div class="q" data-q="' + si + '-' + ii + '"><div class="qt">' + n + ') ' + esc(it.q) + '</div>';
+        body += '<div class="q" data-q="' + si + '-' + ii + '"><div class="qt">' + n + ') ' + mt(it.q) + '</div>';
         if (it.o) {
-          it.o.forEach(function (o, oi) { body += '<button class="opt" data-q="' + si + '-' + ii + '" data-o="' + oi + '">' + esc(o) + '</button>'; });
+          it.o.forEach(function (o, oi) { body += '<button class="opt" data-q="' + si + '-' + ii + '" data-o="' + oi + '">' + mt(o) + '</button>'; });
           body += '<div class="why" hidden></div>';
           answers.push({ n: n, a: it.o[it.a], why: it.why });
         } else {
           body += '<button class="reveal" data-rev="' + si + '-' + ii + '">اعرض الإجابة النموذجية</button>' +
-            '<div class="answer" hidden>' + esc(it.ans) + '</div>';
+            '<div class="answer" hidden>' + mt(it.ans) + '</div>';
           answers.push({ n: n, a: it.ans });
         }
         body += '</div>';
@@ -248,7 +255,7 @@
       body += '</div>';
     });
     body += '<div class="modelans"><h3>الإجابة النموذجية</h3>' +
-      answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + esc(x.a) + (x.why ? ' — ' + esc(x.why) : '') + '</div>'; }).join('') +
+      answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + mt(x.a) + (x.why ? ' — ' + mt(x.why) : '') + '</div>'; }).join('') +
       '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div></div>';
     app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], '#/' + g + '/' + s + '/exam') + body;
 
@@ -267,7 +274,7 @@
         });
         var why = box.querySelector('.why');
         why.hidden = false;
-        why.innerHTML = '<b>' + (oi === it.a ? 'صح ✅' : 'غلط ❌') + '</b> ' + esc(it.why || '');
+        why.innerHTML = '<b>' + (oi === it.a ? 'صح ✅' : 'غلط ❌') + '</b> ' + mt(it.why || '');
       });
     });
     Array.prototype.forEach.call(app.querySelectorAll('.reveal'), function (btn) {
@@ -293,7 +300,7 @@
         body += '<div class="why" hidden></div>';
       } else {
         body += '<button class="reveal" data-rev="' + qi + '">اعرض الإجابة النموذجية</button>' +
-          '<div class="answer" hidden>' + esc(q.ans) + '</div>';
+          '<div class="answer" hidden>' + mt(q.ans) + '</div>';
       }
       body += '</div>';
     });
