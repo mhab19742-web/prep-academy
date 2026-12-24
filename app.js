@@ -12,8 +12,8 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function mt(s) { return esc(s); }
   var AR_DIGITS = /[\u0660-\u0669]/g;
-  function toAscii(x) { return String(x).replace(AR_DIGITS, function (d) { return String.fromCharCode(d.charCodeAt(0) - 1632); }); }
-  var MATH_RUN = /[0-9√(][0-9\s+\-×÷=√()\/.,%^²³°<>≈:]{1,}/g;
+  function toAscii(x) { return String(x).replace(AR_DIGITS, function (d) { return String.fromCharCode(d.charCodeAt(0) - 1632 + 48); }); }
+  var MATH_RUN = /[0-9√(][0-9\s+\-\u2212×÷=√()\/.,%^²³°<>≈:]{1,}/g;
   function wrapMath(t) {
     return t.replace(MATH_RUN, function (m) {
       if (!/[=+×÷√≈^<>]/.test(m) || m.length < 3) return m;
