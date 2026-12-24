@@ -271,7 +271,12 @@
       '<div class="wrap"><h1 class="page">المواد</h1>' + termStrip(g) +
       (cards ? '<div class="grid two">' + cards + '</div>'
         : '<div class="empty">محتوى ' + termLabel(CUR_TERM) + ' بيتجهّز حالًا. ارجع على الترم الأول دلوقتي.</div>') +
-      '</div>';
+      '<h2 class="sec">🏁 امتحان شامل</h2>' +
+      '<p class="sub">٤ أسئلة من كل مادة — ٢٠ سؤال في ٣٠ دقيقة، بنفس المؤقت والدرجة والمراجعة.</p>' +
+      '<a class="card grade" href="#/' + g + T() + '/full"><div class="row">' +
+      '<div class="ico" style="background:#1a1a24;color:#a78bfa">🏁</div>' +
+      '<div><h3>امتحان شامل في كل المواد</h3><div class="meta">' + termLabel(CUR_TERM) + ' · ٢٠ سؤال · ٣٠ دقيقة</div></div>' +
+      '<span class="chev">‹</span></div></a></div>';
   }
 
   function renderSubject(g, s) {
@@ -489,7 +494,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v85';
+  var VERSION = 'v86';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -504,7 +509,8 @@
   /* بداية محاولة جديدة على نفس الورقة */
   function startAttempt(g, s, pid) {
     var sb = subj(g, s), p = null;
-    if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
+    if (s === 'full') p = buildFullPaper(g);
+    else if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
     clearExamTimer();
     paperView = 'exam';
     examState = newExamState((CUR_TERM === 't2' ? 't2' : 't1') + ':' + pid, p);
@@ -529,9 +535,66 @@
   }
   function clearExamTimer() { if (examState.timer) { clearInterval(examState.timer); examState.timer = null; } }
 
+  function seededShuffle(arr, seed) {
+    var a = arr.slice(), x = seed || 1;
+    function rnd() { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; }
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  /* امتحان شامل: ٤ أسئلة من كل مادة في الصف والترم الحاليين */
+  function buildFullPaper(g) {
+    var d = grade(g);
+    var subs = (d && d.subjects) ? d.subjects : {};
+    var today = new Date();
+    var seed = g.charCodeAt(1) * 7919 + (CUR_TERM === 't2' ? 104729 : 0) +
+      today.getFullYear() * 373 + (today.getMonth() + 1) * 31 + today.getDate();
+    var sections = [], used = {};
+    SUBJECTS.forEach(function (s) {
+      var sb = subs[s];
+      if (!sb) return;
+      var pool = [];
+      (sb.exams || []).forEach(function (p) {
+        (p.sections || []).forEach(function (sec) {
+          (sec.items || []).forEach(function (it) {
+            if (!it.o || typeof it.a !== 'number') return;
+            var q = String(it.q || '');
+            if (!q || used[q]) return;
+            pool.push({ it: it, q: q });
+          });
+        });
+      });
+      if (!pool.length) return;
+      var picked = seededShuffle(pool, seed + s.charCodeAt(0) * 17 + s.charCodeAt(1) * 3).slice(0, 4);
+      picked.forEach(function (x) { used[x.q] = 1; });
+      if (!picked.length) return;
+      sections.push({
+        name: (sb.icon ? sb.icon + ' ' : '') + (sb.name || SUBJ_TITLES[s]),
+        marks: '٤ درجات',
+        items: picked.map(function (x) { return { q: x.it.q, o: x.it.o, a: x.it.a, why: x.it.why }; })
+      });
+    });
+    var n = sections.reduce(function (k, sec) { return k + sec.items.length; }, 0);
+    return {
+      id: 'full',
+      title: 'امتحان شامل — ' + GRADE_TITLES[g],
+      header: {
+        'المادة': 'كل المواد (' + sections.length + ' مواد)',
+        'الصف': GRADE_TITLES[g],
+        'الترم': termLabel(CUR_TERM),
+        'عدد الأسئلة': n + ' سؤال اختيار من متعدد',
+        'الدرجة الكلية': '٢٠ درجة',
+        'الزمن': '٣٠ دقيقة'
+      },
+      sections: sections
+    };
+  }
+
   function renderPaper(g, s, pid) {
     var sb = subj(g, s), p = null;
-    if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
+    if (s === 'full') { sb = { name: 'امتحان شامل', icon: '🏁' }; p = buildFullPaper(g); }
+    else if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
     var backHref = (s === 'full') ? '#/' + g + T() : '#/' + g + T() + '/' + s + '/exam';
     if (!p) { app.innerHTML = header('امتحان', '', backHref) + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
     clearExamTimer();
@@ -708,7 +771,7 @@
   }
 
   function renderExamResult(g, s, p) {
-    var sb = subj(g, s);
+    var sb = (s === 'full') ? { name: 'امتحان شامل' } : subj(g, s);
     var head = p.header || {};
     var rows = Object.keys(head).map(function (k) {
       return '<tr><th>' + esc(k) + '</th><td>' + esc(head[k]) + '</td></tr>';
@@ -849,6 +912,7 @@
     CUR_TERM = term;
     if (!g) renderHome();
     else if (!rest.length) renderTermPicker(g);
+    else if (rest.length === 1 && rest[0] === 'full') { freshPaperEntry = true; renderPaper(g, 'full', 'full'); }
     else if (rest.length === 1) renderSubject(g, rest[0]);
     else if (rest[1] === 'exam' && rest[2]) { freshPaperEntry = true; renderPaper(g, rest[0], rest[2]); }
     else if (rest[1] === 'exam') renderExamList(g, rest[0]);
