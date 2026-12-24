@@ -163,35 +163,49 @@
     + 'اتكلم بالمصري البسيط، فقرات قصيرة، مثال محلول لو السؤال حسابي أو علمي، وخطوات مرقّمة لو الحل على خطوات. '
     + 'خليك مختصر: من ٣ لـ ٨ فقرات. متألّفش معلومة، ولو مش متأكد قول كده.';
 
-  function askModel(q, timeoutMs) {
+  var PROVIDERS = [
+    {
+      name: 'pollinations',
+      url: 'https://text.pollinations.ai/openai',
+      build: function (q) {
+        return { model: 'openai-fast', private: true, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: q }] };
+      }
+    },
+    {
+      name: 'ovh',
+      url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
+      build: function (q) {
+        return { model: 'Meta-Llama-3_3-70B-Instruct', max_tokens: 900, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: q }] };
+      }
+    }
+  ];
+
+  function callProvider(p, q, timeoutMs) {
     var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, timeoutMs || 30000);
-    return fetch(MODEL_URL, {
+    var timer = setTimeout(function () { ctl.abort(); }, timeoutMs);
+    return fetch(p.url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: ctl.signal,
-      body: JSON.stringify({
-        model: 'openai-fast',
-        private: true,
-        messages: [
-          { role: 'system', content: SYSTEM },
-          { role: 'user', content: String(q) }
-        ]
-      })
+      body: JSON.stringify(p.build(q))
     }).then(function (r) {
       clearTimeout(timer);
-      if (!r.ok) {
-        var err = new Error('HTTP ' + r.status);
-        err.status = r.status;
-        err.retryAfter = r.headers.get('retry-after');
-        throw err;
-      }
+      if (!r.ok) { var e = new Error(p.name + ' HTTP ' + r.status); e.status = r.status; throw e; }
       return r.json();
     }).then(function (d) {
       var txt = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
       txt = (txt || '').trim();
-      if (!txt) throw new Error('empty');
+      if (!txt) throw new Error(p.name + ' empty');
       return txt;
+    });
+  }
+
+  function askModel(q, i) {
+    i = i || 0;
+    if (i >= PROVIDERS.length) return Promise.reject(new Error('all failed'));
+    return callProvider(PROVIDERS[i], q, 8500).catch(function (e) {
+      if (i + 1 < PROVIDERS.length) return askModel(q, i + 1);
+      throw e;
     });
   }
 
