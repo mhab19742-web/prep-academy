@@ -26,6 +26,44 @@
     });
   }
 
+  /* ====== الوسيط (Cloudflare Worker) — سيبها فاضية وده بيشتغل بالمحرك المحلي ====== */
+  var PROXY = (window.JOKER_PROXY || '').replace(/\/+$/, '');
+  function hasProxy() { return !!PROXY; }
+
+  function fileToB64(file) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () {
+        var s = String(fr.result);
+        resolve({ b64: s.slice(s.indexOf(',') + 1), mime: file.type || 'image/jpeg' });
+      };
+      fr.onerror = reject;
+      fr.readAsDataURL(file);
+    });
+  }
+  function proxyJSON(path, body) {
+    return fetch(PROXY + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
+        return d;
+      });
+    });
+  }
+  function proxyTranscribe(blob) {
+    var fd = new FormData();
+    fd.append('file', blob, 'voice.webm');
+    return fetch(PROXY + '/transcribe', { method: 'POST', body: fd }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
+        return d.text || '';
+      });
+    });
+  }
+
   var INDEX = null;
 
   function addDoc(list, doc) { if (doc.text && doc.text.trim().length > 20) list.push(doc); }
@@ -130,27 +168,68 @@
   window.askJoker = function askJoker(payload) {
     return new Promise(function (resolve) {
       var kind = (payload && payload.kind) || 'text';
+
       if (kind === 'image') {
-        return resolve({ text: 'مش بشوف الصور لسه — اكتب سؤالك أو قوله بالصوت.', noSpeak: false });
+        if (!hasProxy() || !payload.file) {
+          return resolve({ text: 'مش بشوف الصور لسه — اكتب سؤالك أو قوله بالصوت.' });
+        }
+        return fileToB64(payload.file).then(function (im) {
+          return proxyJSON('/vision', { image: im.b64, mime: im.mime, text: payload.text || '' });
+        }).then(function (d) {
+          resolve({ text: d.text || 'مقدرتش أقرا الصورة، جرّب صورة أوضح.' });
+        }).catch(function () {
+          resolve({ text: 'حصلت مشكلة في قراية الصورة. جرّب تاني، أو اكتب سؤالك.' });
+        });
       }
+
       if (kind === 'file') {
-        return resolve({ text: 'مش بفتح الملفات لسه — اكتب سؤالك أو قوله بالصوت.' });
+        if (!hasProxy()) return resolve({ text: 'مش بفتح الملفات لسه — اكتب سؤالك أو قوله بالصوت.' });
+        return resolve({ text: 'الملفات لسه مش مدعومة في السؤال — ابعت الصورة كصورة، أو اكتب سؤالك.' });
       }
+
+      if (kind === 'voice') {
+        if (!hasProxy() || !payload.blob) {
+          return resolve({ text: 'مش سمعت التسجيل — جرّب تدوس 🎤 تاني أو اكتب سؤالك.' });
+        }
+        return proxyTranscribe(payload.blob).then(function (txt) {
+          if (!txt) throw new Error('empty');
+          payload.text = txt;
+          return proxyJSON('/chat', { text: txt }).then(function (d) {
+            resolve({ text: d.text, heard: txt });
+          });
+        }).catch(function () {
+          resolve({ text: 'مقدرتش أسمع التسجيل كويس — جرّب تاني أو اكتب سؤالك.' });
+        });
+      }
+
       var q = (payload && payload.text) || '';
       if (!q.trim()) return resolve({ text: 'اكتب سؤالك الأول وأنا أدوّر عليه في الدروس.' });
-      var found = search(q);
-      if (!found.length) {
-        return resolve({ text: 'مفيش درس فيه الكلام ده، جرّب تسأل بكلمة تانية.' });
+
+      if (hasProxy()) {
+        return proxyJSON('/chat', { text: q }).then(function (d) {
+          resolve({ text: d.text });
+        }).catch(function () {
+          resolve(localAnswer(q, 'النت فصل، دوّرتلك في الدروس:'));
+        });
       }
-      var lines = [];
-      found.forEach(function (d, i) {
-        lines.push((i === 0 ? 'لقيت الدرس ده: ' : 'وكمان: ') + d.title + ' — ' + d.label);
-        var sn = snippet(d, q);
-        if (sn) lines.push(sn);
-      });
-      resolve({ text: lines.join('\n'), link: found[0].href, linkText: 'افتح الدرس: ' + found[0].title });
+      resolve(localAnswer(q));
     });
   };
+
+  function localAnswer(q, prefix) {
+    var found = search(q);
+    if (!found.length) {
+      return { text: 'مفيش درس فيه الكلام ده، جرّب تسأل بكلمة تانية.' };
+    }
+    var lines = [];
+    if (prefix) lines.push(prefix);
+    found.forEach(function (d, i) {
+      lines.push((i === 0 ? 'لقيت الدرس ده: ' : 'وكمان: ') + d.title + ' — ' + d.label);
+      var sn = snippet(d, q);
+      if (sn) lines.push(sn);
+    });
+    return { text: lines.join('\n'), link: found[0].href, linkText: 'افتح الدرس: ' + found[0].title };
+  }
   /* ======================================================= */
 
   var messages = [];
@@ -247,7 +326,36 @@
     });
   }
 
+  var rec = null, recChunks = [];
+
+  function micRecord(btn, status, ta) {
+    if (!navigator.mediaDevices || !window.MediaRecorder) {
+      status.textContent = 'التسجيل مش مدعوم في المتصفح ده — اكتب سؤالك عادي.';
+      return;
+    }
+    if (rec && rec.state === 'recording') { rec.stop(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      recChunks = [];
+      rec = new MediaRecorder(stream);
+      rec.ondataavailable = function (e) { if (e.data && e.data.size) recChunks.push(e.data); };
+      rec.onstop = function () {
+        stream.getTracks().forEach(function (t) { t.stop(); });
+        btn.classList.remove('rec'); btn.textContent = '🎤';
+        status.textContent = 'بسمع التسجيل…';
+        var blob = new Blob(recChunks, { type: rec.mimeType || 'audio/webm' });
+        send({ kind: 'voice', text: 'تسجيل صوتي', blob: blob });
+      };
+      rec.start();
+      btn.classList.add('rec'); btn.textContent = '⏹';
+      status.textContent = 'بسجّل… اتكلم ودوس ⏹ لما تخلص';
+    }).catch(function () {
+      status.textContent = 'محتاج إذن المايك من المتصفح عشان تسأل بالصوت.';
+    });
+  }
+
   function micStart(btn, status) {
+    var ta = root.querySelector('#jk-text');
+    if (hasProxy()) return micRecord(btn, status, ta);
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       status.textContent = 'المتصفح ده مش بيدعم الإدخال بالصوت — اكتب سؤالك عادي.';
@@ -258,7 +366,6 @@
     recog.lang = 'ar-EG';
     recog.interimResults = true;
     recog.continuous = false;
-    var ta = root.querySelector('#jk-text');
     recog.onstart = function () { btn.classList.add('rec'); btn.textContent = '⏹'; status.textContent = 'بتسمعك… اتكلم'; };
     recog.onresult = function (e) {
       var txt = '';
@@ -307,7 +414,7 @@
       '<input type="file" id="jk-img-in" accept="image/*" capture="environment" hidden>' +
       '<input type="file" id="jk-file-in" hidden>' +
       '</div>' +
-      '<div class="note">الجوكر بيدوّر في كل دروس وأوراق التطبيق (٥ مواد × ٣ صفوف) ويرجّعلك أقرب درس. كله في المتصفح، مفيش أي بيانات بتطلع بره.</div>' +
+      '<div class="note">' + (hasProxy() ? 'الجوكر متوصّل بالمحرّك: بيقرا الصور ويسمع الفويس ويرد عليك بالشرح.' : 'الجوكر بيدوّر في كل دروس وأوراق التطبيق (٥ مواد × ٣ صفوف) ويرجّعلك أقرب درس. كله في المتصفح، مفيش أي بيانات بتطلع بره.') + '</div>' +
       '</div>';
 
     var ta = root.querySelector('#jk-text');
@@ -327,7 +434,7 @@
     root.querySelector('#jk-img-in').onchange = function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
-      send({ kind: 'image', name: f.name, url: URL.createObjectURL(f) });
+      send({ kind: 'image', name: f.name, url: URL.createObjectURL(f), file: f });
       e.target.value = '';
     };
     root.querySelector('#jk-file-in').onchange = function (e) {
