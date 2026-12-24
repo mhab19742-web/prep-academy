@@ -164,7 +164,23 @@
     + 'لو السؤال دراسي اشرح ببساطة وبمثال، ولو الحل على خطوات رقّمها. '
     + 'فقرات قصيرة، من غير حشو، ومتألّفش معلومة.';
 
-  var PROVIDERS = [
+  function proxyUrl() {
+    var u = (window.JOKER_PROXY || '').trim();
+    if (!u) return '';
+    return u.replace(/\/+$/, '') + '/chat';
+  }
+  /* السلسلة: موديل بمفتاح المستخدم (عن طريق الـworker) -> موديل مجاني -> بحث محلي -> «مش قادر دلوقتي» */
+  var PROVIDERS = [];
+  (function () {
+    var u = proxyUrl();
+    if (u) {
+      PROVIDERS.push({
+        name: 'worker', url: u, timeout: 9000, parse: 'text',
+        build: function (q) { return { text: q }; }
+      });
+    }
+  })();
+  PROVIDERS.push(
     {
       name: 'ovh',
       url: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions',
@@ -172,7 +188,16 @@
         return { model: 'Meta-Llama-3_3-70B-Instruct', max_tokens: 900, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: q }] };
       }
     }
-  ];
+  );
+
+  function hasArabic(t) { return /[\u0600-\u06FF]/.test(String(t || '')); }
+  /* رد مش عربي أو فيه رموز بايظة = فشل، نكمّل على اللي بعده */
+  function usable(txt, q) {
+    if (!txt) return false;
+    if (/\uFFFD/.test(txt)) return false;
+    if (hasArabic(q) && !hasArabic(txt)) return false;
+    return true;
+  }
 
   function callProvider(p, q, timeoutMs) {
     var ctl = new AbortController();
@@ -187,9 +212,12 @@
       if (!r.ok) { var e = new Error(p.name + ' HTTP ' + r.status); e.status = r.status; throw e; }
       return r.json();
     }).then(function (d) {
-      var txt = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      var txt = p.parse === 'text'
+        ? (d && d.text)
+        : (d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content);
       txt = (txt || '').trim();
       if (!txt) throw new Error(p.name + ' empty');
+      if (!usable(txt, q)) throw new Error(p.name + ' unusable');
       return txt;
     });
   }
@@ -197,7 +225,7 @@
   function askModel(q, i) {
     i = i || 0;
     if (i >= PROVIDERS.length) return Promise.reject(new Error('all failed'));
-    return callProvider(PROVIDERS[i], q, 8500).catch(function (e) {
+    return callProvider(PROVIDERS[i], q, PROVIDERS[i].timeout || 8500).catch(function (e) {
       if (i + 1 < PROVIDERS.length) return askModel(q, i + 1);
       throw e;
     });
