@@ -217,6 +217,12 @@
       '<h2 class="sec">📚 المواد بالصفوف التلاتة</h2>' +
       '<p class="sub">نفس المادة في الصفوف التلاتة جنب بعض: على الشاشة الكبيرة في صف واحد، وعلى الموبايل تحت بعض.</p>' +
       subjGroups() +
+      '<h2 class="sec">⚔️ تحدي صاحبك</h2>' +
+      '<p class="sub">اختار مادة، جاوب ١٠ أسئلة، وابعت اللينك لصاحبك — واللي يكسب ياخد شهادة.</p>' +
+      '<div class="grid"><a class="card grade" href="#/challenge"><div class="row">' +
+      '<div class="ico">⚔️</div><div><h3>تحدي صاحبك</h3>' +
+      '<div class="meta">١٠ أسئلة · نتيجتكم جنب بعض · شهادة لكل واحد</div></div>' +
+      '<span class="chev">‹</span></div></a></div>' +
       '<h2 class="sec">🤖 اسأل الجوكر</h2>' +
       '<p class="sub">ابعت صورة أو ملف أو تسجيل فويس، والرد يرجعلك مكتوب وبيتقرا بصوت عربي.</p>' +
       '<div class="grid"><a class="card grade" href="#/ai"><div class="row">' +
@@ -271,6 +277,11 @@
         '<div class="meta">' + sb.exam.questions.length + ' أسئلة · بالإجابات النموذجية</div></div>' +
         '<span class="chev">‹</span></div></a>';
     }
+    examCard += '<h2 class="sec">⚔️ تحدي صاحبك</h2><a class="card" href="#/challenge"><div class="row">' +
+      '<div class="ico" style="background:#241a1a;color:#f87171">⚔️</div>' +
+      '<div><h3 style="font-size:16.5px">تحدَّ صاحبك في ' + esc(sb.name) + '</h3>' +
+      '<div class="meta">١٠ أسئلة من المادة دي · اللينك فيه كل حاجة</div></div>' +
+      '<span class="chev">‹</span></div></a>';
     app.innerHTML = header(sb.name, GRADE_TITLES[g] + ' · ' + termLabel(CUR_TERM), '#/' + g + T()) +
       '<div class="wrap"><h1 class="page">' + esc(sb.name) + '</h1>' +
       termStrip(g) + gradeStrip(g, s) +
@@ -739,6 +750,7 @@
     window.scrollTo(0, 0);
     try { if (reader.on) stopReader(); else window.speechSynthesis.cancel(); } catch (e) {}
     if (h === 'ai' && window.renderAskJoker) { window.renderAskJoker(app); decorate(); return; }
+    if (window.renderChallenge && (p[0] === 'challenge' || p[0] === 'c')) { window.renderChallenge(app, p); decorate(); return; }
     var g = null, term = 't1', rest = [];
     if (p[0] && GRADE_TITLES[p[0]]) {
       g = p[0];
