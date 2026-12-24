@@ -174,7 +174,19 @@
     app.innerHTML = header(GRADE_TITLES[g], 'اختار الترم', '#/') +
       '<div class="wrap"><h1 class="page">اختار الترم</h1>' +
       '<p class="sub">الترم الأول كامل زي ما هو. الترم التاني بينزل مادة مادة، واللي لسه بيتجهّز مش هيفتح.</p>' +
-      '<div class="grid two">' + card('t1', c1, c1.lessons > 0) + card('t2', c2, c2.lessons > 0) + '</div></div>';
+      '<div class="grid two">' + card('t1', c1, c1.lessons > 0) + card('t2', c2, c2.lessons > 0) + '</div>' +
+      '<h2 class="sec">🏁 امتحان شامل</h2>' +
+      '<p class="sub">٤ أسئلة من كل مادة — ٢٠ سؤال في ٣٠ دقيقة، بنفس المؤقت والدرجة والمراجعة، ونتيجته بتتحفظ في سجلي.</p>' +
+      '<div class="grid two">' +
+      (c1.lessons ? '<a class="card grade" href="#/' + g + '/t1/full"><div class="row">' +
+        '<div class="ico" style="background:#1a1a24;color:#a78bfa">🏁</div>' +
+        '<div><h3>امتحان شامل — الترم الأول</h3><div class="meta">كل المواد · ٢٠ سؤال · ٣٠ دقيقة</div></div>' +
+        '<span class="chev">‹</span></div></a>' : '') +
+      (c2.lessons ? '<a class="card grade" href="#/' + g + '/t2/full"><div class="row">' +
+        '<div class="ico" style="background:#1a1a24;color:#a78bfa">🏁</div>' +
+        '<div><h3>امتحان شامل — الترم الثاني</h3><div class="meta">كل المواد · ٢٠ سؤال · ٣٠ دقيقة</div></div>' +
+        '<span class="chev">‹</span></div></a>' : '') +
+      '</div></div>';
   }
 
   function gradeStrip(g, s) {
@@ -494,7 +506,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v86';
+  var VERSION = 'v87';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
