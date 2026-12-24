@@ -1,6 +1,6 @@
-const CACHE = 'mzakra-prep-v32';
+const CACHE = 'mzakra-prep-v33';
 const ASSETS = ['./', './index.html', './app.js', './styles.css', './manifest.webmanifest',
-  './ex1ar.js', './ex1en.js', './g2sc.js', './g1sc.js', './ex1sc.js', './ex1sc2.js', './ex2sc.js', './g3sc.js', './ex3sc2.js', './g1a.js', './g1ar.js', './g1ma.js', './g1b.js', './g2a.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js', './ex3ar.js', './ex3en.js', './ex3st.js', './ex3sc.js', './ex3ma.js',
+  './ex1ar.js', './ex1en.js', './g2sc.js', './g1sc.js', './ex1sc.js', './ex1sc2.js', './ex2sc.js', './g3sc.js', './ex3sc2.js', './g1a.js', './g1ar.js', './g1ma.js', './g1st.js', './ex1st.js', './g1b.js', './g2a.js', './g2b.js', './g3a.js', './g3b.js', './g3c.js', './ex3ar.js', './ex3en.js', './ex3st.js', './ex3sc.js', './ex3ma.js',
   './icon-red-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
