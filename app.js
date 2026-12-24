@@ -41,21 +41,33 @@
     return out || '<p></p>';
   }
   function mathBlocks(t) {
-    var out = '', buf = '';
-    var segs = t.split(/([،.:؛]\s*)/);
-    function flush() { if (buf.trim()) { out += '<p>' + buf.trim() + '</p>'; buf = ''; } }
-    for (var i = 0; i < segs.length; i++) {
-      var seg = segs[i];
-      if (!seg) continue;
-      if (/^[،.:؛]\s*$/.test(seg)) { buf += seg; continue; }
-      var ar = (seg.match(/[\u0600-\u06FF]/g) || []).length;
-      var mathy = /[=√]/.test(seg) || /[0-9]\s*[+\-×÷]\s*[0-9]/.test(seg);
-      if (mathy && ar <= 6 && seg.trim().length >= 6) {
-        flush();
-        out += '<div class="mthline" dir="ltr">' + seg.trim() + '</div>';
-      } else { buf += seg; }
+    var out = '', buf = '', run = '', i, n = t.length;
+    function isAr(c) { return /[\u0621-\u064A]/.test(c || ''); }
+    function isMathCh(c, prev, next) {
+      if (/[0-9\u00b2\u00b3]/.test(c)) return true;
+      if ('+\u2212-\u00d7\u00f7=\u221a()%^\/<>\u2248.'.indexOf(c) >= 0) return true;
+      if (c === ' ') return true;
+      if (isAr(c) && c !== '\u0648' && c !== '\u0627') return !(isAr(prev) || isAr(next));
+      return false;
     }
-    flush();
+    function flushBuf() { if (buf.trim()) out += '<p>' + buf.trim() + '</p>'; buf = ''; }
+    function flushRun() {
+      var raw = run; run = '';
+      var r = raw.trim();
+      if (!r) { buf += raw; return; }
+      var d = (r.match(/[0-9]/g) || []).length;
+      var o = (r.match(/[=+\u2212\u00d7\u00f7\u221a]/g) || []).length;
+      if (o >= 1 && (d >= 2 || /[\u00b2\u00b3=\u221a]/.test(r)) && r.length >= 5) {
+        flushBuf();
+        out += '<div class="mthline" dir="ltr">' + r + '</div>';
+      } else { buf += raw; }
+    }
+    for (i = 0; i < n; i++) {
+      var c = t.charAt(i);
+      if (isMathCh(c, t.charAt(i - 1), t.charAt(i + 1))) run += c;
+      else { flushRun(); buf += c; }
+    }
+    flushRun(); flushBuf();
     return out || '<p></p>';
   }
   function blk(x, sb) {
@@ -216,7 +228,7 @@
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
       '<div class="explain">' + l.explain.map(function (p) { return blk(p, s); }).join('') + '</div>' +
-      '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + txt(k, s) + '</li>'; }).join('') + '</ul></div>';
+      '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + blk(k, s) + '</li>'; }).join('') + '</ul></div>';
     if (l.quiz && l.quiz.length) {
       body += '<h2 class="sec">✍️ كويز سريع</h2>';
       l.quiz.forEach(function (q, qi) {
