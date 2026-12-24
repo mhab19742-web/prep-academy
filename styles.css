@@ -249,6 +249,11 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
        cursor:default !important;opacity:1 !important}
   .opt.correct,.opt.wrong,.opt.picked{border-color:#000 !important;background:#f2f2f2 !important}
   .why{border:0 !important;background:#fff !important;color:#000 !important}
+  .essay{background:#fff !important;color:#000 !important;border:1px solid #000 !important;min-height:20mm !important;font-size:10.5pt !important}
+  .badge{background:#eee !important;color:#000 !important;border:1px solid #000 !important;font-weight:700}
+  .score{color:#000 !important;background:#f2f2f2 !important;border:1px solid #000 !important}
+  .rbtns,.install,.modes,.exambar{display:none !important}
+  .printhead::after{content:"الاسم: ..................................    التاريخ: ..................................";display:block;font-size:10.5pt;font-weight:400;margin-top:4mm;color:#000}
   .answer,.passage{border:1px solid #000 !important;padding:2mm 3mm !important;font-size:10.5pt !important}
   .modelans{break-before:page;page-break-before:always;border:0 !important;padding:0 !important}
   .modelans h3{font-size:13pt;border-bottom:1.5px solid #000;padding-bottom:2mm}
