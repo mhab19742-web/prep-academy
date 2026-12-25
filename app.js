@@ -329,10 +329,16 @@
   function renderSubject(g, s) {
     var sb = subj(g, s);
     if (!sb) { app.innerHTML = header('المادة', '', '#/' + g) + '<div class="wrap"><div class="empty">المحتوى بيتجهز حالًا.</div></div>'; return; }
+    var umap = {};
+    try { umap = (window.UNITS && window.UNITS[g + '|' + (CUR_TERM === 't2' ? 't2' : 't1') + '|' + s]) || {}; } catch (e) {}
+    var lastUnit = null;
     var list = sb.lessons.map(function (l0, i) {
       var l = (window.ADMIN && window.ADMIN.apply) ? window.ADMIN.apply(g, s, l0) : l0;
+      var u = umap[l0.id] || '';
+      var uh = (u && u !== lastUnit) ? ('<div class="unitrow">' + esc(u) + '</div>') : '';
+      if (u) lastUnit = u;
       var isDone = !!state.done[g + '/' + s + '/' + l.id];
-      return '<a class="card' + (isDone ? ' done' : '') + '" href="#/' + g + T() + '/' + s + '/' + l.id + '"><div class="row">' +
+      return uh + '<a class="card' + (isDone ? ' done' : '') + '" href="#/' + g + T() + '/' + s + '/' + l.id + '"><div class="row">' +
         '<div class="lesson-num">' + (i + 1) + '</div>' +
         '<div><h3 style="font-size:16.5px">' + esc(l.title) + '</h3>' +
         '<div class="meta">' + (l.quiz ? l.quiz.length : 0) + ' أسئلة كويز' + (isDone ? ' · ✅ تمت' : '') + '</div></div>' +
@@ -559,7 +565,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v109';
+  var VERSION = 'v110';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1077,7 +1083,7 @@
     if (p[0] === 'drill') { freshPaperEntry = true; renderPaper('all', 'drill', 'drill'); decorate(); if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} } return; }
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.ACC && p[0] === 'account') { window.ACC.render(app, header); decorate(); return; }
-    if (p[0] === 'sum' && window.SUM) { var sg = p[1] || 'g2', stm = (p[2] === 't2' ? 't2' : 't1'), ssb = p[3] || 'ar'; CUR_TERM = stm; window.SUM.render(app, header, sg, stm, ssb); decorate(); return; }
+    if (p[0] === 'sum' && window.SUM) { var sg = p[1] || 'g2', stm = (p[2] === 't2' ? 't2' : 't1'), ssb = p[3] || 'ar'; var sunit = (p[4] === 'u') ? p[5] : undefined; CUR_TERM = stm; window.SUM.render(app, header, sg, stm, ssb, sunit); decorate(); return; }
     if (window.CARDS && p[0] === 'cards') { try { app.removeAttribute('data-cards'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); if (app.getAttribute('data-s') === null) app.setAttribute('data-s', 'ar'); } catch (e) {} window.CARDS.render(app, header); decorate(); return; }
     if (window.ADMIN && p[0] === 'admin') { try { app.removeAttribute('data-edit'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); } catch (e) {} window.ADMIN.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
