@@ -175,7 +175,8 @@
     var u = proxyUrl();
     if (u) {
       PROVIDERS.push({
-        name: 'worker', url: u, timeout: 9000, parse: 'text',
+        name: 'worker', url: u, timeout: 12000, parse: 'text',
+        headers: { 'x-joker-client': 'prep-academy-2026' },
         build: function (q) { return { text: q }; }
       });
     }
@@ -218,14 +219,23 @@
   function callProvider(p, q, timeoutMs) {
     var ctl = new AbortController();
     var timer = setTimeout(function () { ctl.abort(); }, timeoutMs);
+    var hdrs = { 'Content-Type': 'application/json' };
+    if (p.headers) for (var hk in p.headers) if (p.headers.hasOwnProperty(hk)) hdrs[hk] = p.headers[hk];
     return fetch(p.url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: hdrs,
       signal: ctl.signal,
       body: JSON.stringify(p.build(q))
     }).then(function (r) {
       clearTimeout(timer);
-      if (!r.ok) { var e = new Error(p.name + ' HTTP ' + r.status); e.status = r.status; throw e; }
+      if (!r.ok) {
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          var e = new Error(p.name + ' HTTP ' + r.status);
+          e.status = r.status;
+          e.code = (d && d.error) || '';
+          throw e;
+        });
+      }
       return r.json();
     }).then(function (d) {
       var txt = p.parse === 'text'
@@ -242,6 +252,7 @@
     i = i || 0;
     if (i >= PROVIDERS.length) return Promise.reject(new Error('all failed'));
     return callProvider(PROVIDERS[i], q, PROVIDERS[i].timeout || 8500).catch(function (e) {
+      if (e && e.code === 'visitor_cap') throw e;   /* كاب الزائر: منلفّش على موديل تاني */
       if (i + 1 < PROVIDERS.length) return askModel(q, i + 1);
       throw e;
     });
@@ -257,7 +268,14 @@
 
       askModel(q).then(function (txt) {
         resolve({ text: tidyMath(txt) });
-      }).catch(function () {
+      }).catch(function (e) {
+        if (e && e.code === 'visitor_cap') {
+          resolve({
+            text: 'وصلت لحد الأسئلة المجانية بتاعتك النهاردة 🙏 جرّب تاني بكرة، أو دوّر على الدرس في التطبيق دلوقتي — البحث في الدروس شغال عادي ومش بياخد من حصتك.',
+            searchFor: q
+          });
+          return;
+        }
         resolve({
           text: 'مش قادر أوصل للموديل دلوقتي. جرّب تاني بعد شوية.',
           searchFor: q
