@@ -240,6 +240,13 @@
       '<div class="ico">📈</div><div><h3>سجلي</h3>' +
       '<div class="meta">نتايج · متوسط · أحسن نتيجة · سلسلة أيام</div></div>' +
       '<span class="chev">‹</span></div></a></div>' +
+      '<h2 class="sec">🎯 درّبني على اللي بغلط فيه</h2>' +
+      '<p class="sub">بنجمع الأسئلة اللي غلطت فيها في الامتحانات والكويزات، ونجهّزلك أسئلة جديدة من نفس الدروس والموضوعات.</p>' +
+      '<div class="grid"><a class="card grade" href="#/drill"><div class="row">' +
+      '<div class="ico" style="background:#1a2418;color:#4ade80">🎯</div>' +
+      '<div><h3>درّبني على اللي بغلط فيه</h3>' +
+      '<div class="meta">أسئلة جديدة من موضوعات أخطائك · نتيجتها بتتحفظ في سجلي</div></div>' +
+      '<span class="chev">‹</span></div></a></div>' +
       '<h2 class="sec">⚔️ تحدي صاحبك</h2>' +
       '<p class="sub">اختار مادة، جاوب ١٠ أسئلة، وابعت اللينك لصاحبك — واللي يكسب ياخد شهادة.</p>' +
       '<div class="grid"><a class="card grade" href="#/challenge"><div class="row">' +
@@ -473,7 +480,11 @@
           sc.textContent = 'نتيجتك: ' + right + ' من ' + total + (right === total ? ' — ممتاز! 🎉' : ' — راجع الدرس تاني وجرّب.');
           if (!quizSaved && window.PROG) {
             quizSaved = true;
-            try { window.PROG.record({ kind: 'quiz', g: g, s: s, t: CUR_TERM, title: l.title, score: right, total: total }); } catch (e) {}
+            var wrongQ = [];
+            Object.keys(answers).forEach(function (k) {
+              if (!answers[k]) { var qq = l.quiz[+k]; if (qq && qq.q) wrongQ.push({ q: String(qq.q).slice(0, 300), topic: l.title }); }
+            });
+            try { window.PROG.record({ kind: 'quiz', g: g, s: s, t: CUR_TERM, title: l.title, score: right, total: total, wrong: wrongQ }); } catch (e) {}
           }
         }
       });
@@ -506,7 +517,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v94';
+  var VERSION = 'v95';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -522,6 +533,7 @@
   function startAttempt(g, s, pid) {
     var sb = subj(g, s), p = null;
     if (s === 'full') p = buildFullPaper(g);
+    else if (s === 'drill') p = buildDrillPaper();
     else if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
     clearExamTimer();
     paperView = 'exam';
@@ -603,11 +615,77 @@
     };
   }
 
+  function gradeLabel(g) { return GRADE_TITLES[g] || 'كل الصفوف'; }
+
+  /* تدريب على اللي بيغلط فيه: أسئلة جديدة من نفس الموضوعات */
+  function buildDrillPaper() {
+    var weak = (window.PROG && window.PROG.weakList) ? window.PROG.weakList() : [];
+    if (!weak.length) return null;
+    var seen = {}, usedQ = {};
+    weak.forEach(function (w) { (w.texts || []).forEach(function (t) { usedQ[String(t).trim()] = 1; }); });
+    var sections = [], count = 0;
+    weak.forEach(function (w) {
+      if (count >= 10) return;
+      var d = rawGrade(w.g);
+      if (!d) return;
+      var m = (w.t === 't2') ? (d.t2 || {}) : (d.subjects || {});
+      var sb = m[w.s];
+      if (!sb || !sb.exams) return;
+      var pool = [];
+      sb.exams.forEach(function (p) {
+        (p.sections || []).forEach(function (sec) {
+          var same = w.topic && String(sec.name || '').indexOf(String(w.topic).slice(0, 10)) >= 0;
+          (sec.items || []).forEach(function (it) {
+            if (!it.o || typeof it.a !== 'number') return;
+            var q = String(it.q || '').trim();
+            if (!q || usedQ[q] || seen[q]) return;
+            pool.push({ it: it, q: q, same: same });
+          });
+        });
+      });
+      if (!pool.length) return;
+      pool.sort(function (a, b) { return (b.same ? 1 : 0) - (a.same ? 1 : 0); });
+      var want = Math.min(10 - count, Math.max(3, Math.ceil(10 / Math.max(1, weak.length))));
+      var picked = pool.slice(0, want);
+      picked.forEach(function (x) { seen[x.q] = 1; });
+      if (!picked.length) return;
+      count += picked.length;
+      sections.push({
+        name: (sb.icon ? sb.icon + ' ' : '') + (sb.name || SUBJ_TITLES[w.s]) + ' · ' + gradeLabel(w.g),
+        marks: picked.length + ' درجات',
+        items: picked.map(function (x) { return { q: x.it.q, o: x.it.o, a: x.it.a, why: x.it.why }; })
+      });
+    });
+    if (!sections.length) return null;
+    return {
+      id: 'drill',
+      title: 'تدريب على اللي بغلط فيه',
+      header: {
+        'المادة': 'الموضوعات اللي غلطت فيها',
+        'عدد الأسئلة': count + ' سؤال اختيار من متعدد',
+        'الدرجة الكلية': count + ' درجة',
+        'الزمن': '١٥ دقيقة'
+      },
+      sections: sections
+    };
+  }
+
   function renderPaper(g, s, pid) {
     var sb = subj(g, s), p = null;
     if (s === 'full') { sb = { name: 'امتحان شامل', icon: '🏁' }; p = buildFullPaper(g); }
+    else if (s === 'drill') {
+      p = buildDrillPaper();
+      if (!p) {
+        app.innerHTML = header('تدريب على أخطائك', '', '#/me') +
+          '<div class="wrap"><div class="empty">لسه مفيش غلطات متسجلة. حل ورقة امتحان أو كويز درس الأول — وبعدها هجهّزلك تدريب على نفس الموضوعات اللي غلطت فيها.</div>' +
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#/g2/t1">حل امتحان</a><a class="btn ghost" href="#/">الرئيسية</a></div></div>';
+        decorate();
+        return;
+      }
+      sb = { name: 'تدريب على أخطائك', icon: '🎯' };
+    }
     else if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
-    var backHref = (s === 'full') ? '#/' + g + T() : '#/' + g + T() + '/' + s + '/exam';
+    var backHref = (s === 'full') ? '#/' + g + T() : (s === 'drill') ? '#/me' : '#/' + g + T() + '/' + s + '/exam';
     if (!p) { app.innerHTML = header('امتحان', '', backHref) + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
     clearExamTimer();
     var pk = (CUR_TERM === 't2' ? 't2' : 't1') + ':' + pid;
@@ -656,7 +734,7 @@
         body += '</div>';
       });
       body += '</div>';
-      app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], backHref) + body;
+      app.innerHTML = header(p.title, sb.name + ' · ' + gradeLabel(g), backHref) + body;
       wireModes(g, s, pid);
       wireExam(g, s, p);
       return;
@@ -686,7 +764,7 @@
     body += '<div class="modelans"><h3>الإجابة النموذجية</h3>' +
       answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + blk(x.a, s) + (x.why ? ' — ' + txt(x.why, s) : '') + '</div>'; }).join('') +
       '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div></div>';
-    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], backHref) + body;
+    app.innerHTML = header(p.title, sb.name + ' · ' + gradeLabel(g), backHref) + body;
     wireModes(g, s, pid);
 
     Array.prototype.forEach.call(app.querySelectorAll('.opt'), function (btn) {
@@ -770,20 +848,30 @@
     });
     examState.total = total;
     examState.mcqTotal = mcqTotal;
+    /* بنسجّل الأسئلة الغلط بالتفصيل عشان «درّبني على اللي بغلط فيه» */
+    var wrongList = [];
+    p.sections.forEach(function (sec, si) {
+      sec.items.forEach(function (it, ii) {
+        if (!it.o) return;
+        if (examState.answers[si + '-' + ii] === it.a) return;
+        wrongList.push({ q: String(it.q || '').slice(0, 300), topic: String(sec.name || '') });
+      });
+    });
+    examState.wrongList = wrongList.slice(0, 60);
     examState.used = durMin(p.header && p.header['الزمن']) * 60 - Math.max(0, examState.left);
     examState.submitted = true;
     examState.prevBest = null;
     if (window.PROG) {
       try {
         examState.prevBest = window.PROG.best(g, s, CUR_TERM, p.id);
-        window.PROG.record({ kind: 'exam', g: g, s: s, t: CUR_TERM, pid: p.id, title: p.title, score: examState.total, total: examState.mcqTotal, used: examState.used });
+        window.PROG.record({ kind: 'exam', g: g, s: s, t: CUR_TERM, pid: p.id, title: p.title, score: examState.total, total: examState.mcqTotal, used: examState.used, wrong: examState.wrongList || [] });
       } catch (e) {}
     }
     renderExamResult(g, s, p);
   }
 
   function renderExamResult(g, s, p) {
-    var sb = (s === 'full') ? { name: 'امتحان شامل' } : subj(g, s);
+    var sb = (s === 'full') ? { name: 'امتحان شامل' } : (s === 'drill') ? { name: 'تدريب على أخطائك' } : subj(g, s);
     var head = p.header || {};
     var rows = Object.keys(head).map(function (k) {
       return '<tr><th>' + esc(k) + '</th><td>' + esc(head[k]) + '</td></tr>';
@@ -829,7 +917,7 @@
       body += '</div>';
     });
     body += '</div>';
-    app.innerHTML = header(p.title, sb.name + ' · ' + GRADE_TITLES[g], (s === 'full') ? '#/' + g + T() : '#/' + g + T() + '/' + s + '/exam') + body;
+    app.innerHTML = header(p.title, sb.name + ' · ' + gradeLabel(g), (s === 'full') ? '#/' + g + T() : (s === 'drill') ? '#/me' : '#/' + g + T() + '/' + s + '/exam') + body;
     var ag = app.querySelector('#again');
     if (ag) ag.onclick = function () { startAttempt(g, s, p.id); };
     var rs = app.querySelector('#restart');
@@ -911,6 +999,7 @@
     if (window.renderChallenge && (p[0] === 'challenge' || p[0] === 'c')) { window.renderChallenge(app, p); decorate(); return; }
     if (window.PROG && p[0] === 'me') { window.PROG.renderHistory(app, header); decorate(); return; }
     if (window.REMIND && p[0] === 'remind') { window.REMIND.render(app, header); decorate(); return; }
+    if (p[0] === 'drill') { freshPaperEntry = true; renderPaper('all', 'drill', 'drill'); decorate(); if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} } return; }
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
       var qq = '';
