@@ -26,6 +26,7 @@
     var lessons = (sb.lessons || []).map(function (l0) {
       return (window.ADMIN && window.ADMIN.apply) ? window.ADMIN.apply(g, s, l0) : l0;
     });
+    var shown = 2;
     var blocks = lessons.map(function (l, i) {
       var keys = (l.keys || []).slice(0, 2).map(function (k) { return '<li>' + esc(cut(k, 95)) + '</li>'; }).join('');
       return '<div class="osum-item"><div class="osum-h"><span class="osum-n">' + (i + 1) + '</span>' + esc(l.title) + '</div>' +
@@ -39,7 +40,7 @@
       '<div class="osum-top">الجمهورية العربية المصرية — وزارة التربية والتعليم</div>' +
       '<div class="osum-title">ملخص ' + esc(sb.name) + ' — ' + esc(GRADES[g] || '') + ' · ' + esc(TERMS[t] || TERMS.t1) + '</div>' +
       '<div class="osum-row"><span>اسم الطالب: ....................................</span><span>التاريخ: ....../....../..........</span></div>' +
-      '<div class="osum-count">' + lessons.length + ' درس · ' + lessons.reduce(function (n, l) { return n + (l.keys ? l.keys.length : 0); }, 0) + ' نقطة أساسية</div>' +
+      '<div class="osum-count">' + lessons.length + ' درس · أهم ' + shown + ' نقطة لكل درس</div>' +
       '<div class="osum-grid">' + blocks + '</div>' +
       '<div class="osum-foot">ملخص سريع للمراجعة — التفاصيل الكاملة والكويزات في التطبيق.</div>' +
       '</div></div>';
