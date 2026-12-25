@@ -531,7 +531,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v99';
+  var VERSION = 'v100';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1079,22 +1079,43 @@
     } catch (e) {}
   });
 
+  /* تحديث النسخة: منعيدش تحميل الصفحة لوحدنا أبدًا — بنعرض شريط هادي والطالب يدوس */
+  var updateAsked = false;
+  function showUpdateBar() {
+    try {
+      if (document.querySelector('.updatebar')) return;
+      var b = document.createElement('div');
+      b.className = 'updatebar';
+      b.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:99;background:#141417;border-top:2px solid #b91c1c;color:#f4f4f5;' +
+        'padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px;box-shadow:0 -6px 18px rgba(0,0,0,.45)';
+      b.innerHTML = '<span>فيه تحديث جديد للتطبيق</span>' +
+        '<button id="updgo" style="background:#b91c1c;color:#fff;border:0;border-radius:10px;padding:8px 16px;font-family:inherit;font-weight:700;cursor:pointer">حدّث دلوقتي</button>' +
+        '<button id="updx" style="background:transparent;border:1px solid #3f3f46;color:#a1a1aa;border-radius:10px;padding:8px 12px;font-family:inherit;cursor:pointer">بعدين</button>';
+      document.body.appendChild(b);
+      var go = document.getElementById('updgo');
+      if (go) go.onclick = function () { updateAsked = true; try { location.reload(); } catch (e) {} };
+      var x = document.getElementById('updx');
+      if (x) x.onclick = function () { b.remove(); };
+    } catch (e) {}
+  }
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      var reloaded = false;
       navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (reloaded) return;
-        reloaded = true;
-        try { location.reload(); } catch (e) {}
+        if (updateAsked) return;
+        /* نسخة جديدة خدت السيطرة — بنسأل الطالب، مش بنعمل reload */
+        showUpdateBar();
       });
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
         try { reg.update(); } catch (e) {}
+        if (reg.waiting && navigator.serviceWorker.controller) showUpdateBar();
         reg.addEventListener('updatefound', function () {
           var w = reg.installing;
           if (!w) return;
           w.addEventListener('statechange', function () {
             if (w.state === 'installed' && navigator.serviceWorker.controller) {
               try { w.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+              showUpdateBar();
             }
           });
         });
