@@ -94,6 +94,31 @@
     return { results: d.results, exams: exams, quizzes: quizzes, graded: graded, avg: avg, best: bestPct, studied: studied, streak: streak };
   }
 
+  /* ===== تحليل الغلطات: موضوعات ضعيفة + أسئلة غلطها ===== */
+  function weakList() {
+    var d = load();
+    var by = {};
+    d.results.forEach(function (r) {
+      (r.wrong || []).forEach(function (w) {
+        var k = [r.g, r.s, r.t, w.topic || ''].join('|');
+        if (!by[k]) by[k] = { g: r.g, s: r.s, t: r.t, topic: w.topic || '', wrong: 0, low: 0, texts: [] };
+        by[k].wrong++;
+        if (w.q) by[k].texts.push(String(w.q));
+      });
+      if (r.total && r.s && r.s !== 'full' && r.s !== 'drill' && r.s !== 'sync') {
+        var p = r.score / r.total;
+        if (p < 0.6) {
+          var k2 = [r.g, r.s, r.t, ''].join('|');
+          if (!by[k2]) by[k2] = { g: r.g, s: r.s, t: r.t, topic: '', wrong: 0, low: 0, texts: [] };
+          by[k2].low++;
+        }
+      }
+    });
+    return Object.keys(by).map(function (k) { return by[k]; })
+      .filter(function (w) { return (w.wrong + w.low) > 0; })
+      .sort(function (a, b) { return (b.wrong * 2 + b.low) - (a.wrong * 2 + a.low); });
+  }
+
   /* ===== صفحة سجلي ===== */
   function renderHistory(mount, headerFn) {
     var head_ = headerFn ? headerFn('سجلي', 'نتايجك وتقدمك · محفوظة على جهازك', '#/') : pageHead();
@@ -179,6 +204,7 @@
       '<div class="note">الترتيب مع طلبة تانيين مش ممكن من غير سيرفر وحسابات — التطبيق بيشتغل على جهازك لوحده، فالأرقام اللي فوق كلها لك انت بس على الجهاز ده.</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
       '<a class="btn" href="#/g2/t2">حل امتحان جديد</a>' +
+      '<a class="btn" href="#/drill">🎯 درّبني على اللي بغلط فيه</a>' +
       '<a class="btn ghost" href="#/sync">↔️ انقل تقدمك لجهاز تاني</a>' +
       '<a class="btn ghost" href="#/remind">⏰ تذكير المذاكرة</a>' +
       '<a class="btn ghost" href="#/">الرئيسية</a></div></div>';
@@ -189,5 +215,5 @@
     return '<div class="topbar"><a class="back" href="#/">→ رجوع</a><div class="tb-title"><b>سجلي</b><span>نتايجك وتقدمك</span></div></div>';
   }
 
-  window.PROG = { record: record, best: best, touch: touch, stats: stats, renderHistory: renderHistory, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal };
+  window.PROG = { record: record, best: best, touch: touch, stats: stats, renderHistory: renderHistory, lessonsDone: lessonsDone, lessonsTotal: lessonsTotal, weakList: weakList };
 })();
