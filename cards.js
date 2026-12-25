@@ -160,7 +160,7 @@
         ? '<div style="display:flex;gap:10px;margin-top:14px"><button class="btn" id="cdknow" style="flex:1">أعرفها ✅</button><button class="btn ghost" id="cdno" style="flex:1">مش عارفها 🔁</button></div>'
         : '<button class="btn" id="cdflip" style="margin-top:14px;width:100%">اقلب البطاقة</button>') +
       '<div class="note" style="margin-top:14px">البطاقات اللي بتقول «مش عارفها» بترجع آخر الدور لحد ما تعرفها.</div>' +
-      '<a class="btn ghost" href="#/cards" style="margin-top:12px">اقفل الجلسة</a></div>';
+      '<button class="btn ghost" id="cdclose" style="margin-top:12px">اقفل الجلسة</button></div>';
     mount.innerHTML = head + body;
 
     function next(ok) {
@@ -183,6 +183,8 @@
     if (k) k.onclick = function () { next(true); };
     var n = mount.querySelector('#cdno');
     if (n) n.onclick = function () { next(false); };
+    var cl = mount.querySelector('#cdclose');
+    if (cl) cl.onclick = function () { sess = null; mount.setAttribute('data-cards', ''); render(mount, headerFn); };
   }
 
   function renderDone(mount, head, headerFn) {
@@ -192,10 +194,12 @@
       '<div class="meta" style="margin-top:6px">عرفت ' + sess.known + ' من ' + sess.total + ' بطاقة من أول مرة</div></div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
       '<button class="btn" id="cdagain">جلسة تانية</button>' +
-      '<a class="btn ghost" href="#/cards">اختار مادة تانية</a>' +
+      '<button class="btn ghost" id="cdback">اختار مادة تانية</button>' +
       '<a class="btn ghost" href="#/drill">درّبني على الغلطات</a></div>' +
       '<div class="note">اللي قلت عليه «مش عارفها» هيرجعلك في أول الجلسة الجاية.</div></div>';
     mount.innerHTML = head + body;
+    var bk = mount.querySelector('#cdback');
+    if (bk) bk.onclick = function () { sess = null; mount.setAttribute('data-cards', ''); render(mount, headerFn); };
     var ag = mount.querySelector('#cdagain');
     if (ag) ag.onclick = function () {
       if (!start(sess.g, sess.s, sess.total)) return;
