@@ -240,6 +240,13 @@
       '<div class="ico">📈</div><div><h3>سجلي</h3>' +
       '<div class="meta">نتايج · متوسط · أحسن نتيجة · سلسلة أيام</div></div>' +
       '<span class="chev">‹</span></div></a></div>' +
+      '<h2 class="sec">📅 خطة مذاكرة</h2>' +
+      '<p class="sub">قولّي الامتحان إمتى وكم درس في اليوم، وأنا أقسّم المنهج اللي فاضل على الأيام — درس درس بالاسم.</p>' +
+      '<div class="grid"><a class="card grade" href="#/plan"><div class="row">' +
+      '<div class="ico" style="background:#131a24;color:#60a5fa">📅</div>' +
+      '<div><h3>خطة مذاكرة لحد الامتحان</h3>' +
+      '<div class="meta">خطة يومية من الدروس الناقصة · ورقة امتحان كل شوية</div></div>' +
+      '<span class="chev">‹</span></div></a></div>' +
       '<h2 class="sec">🎯 درّبني على اللي بغلط فيه</h2>' +
       '<p class="sub">بنجمع الأسئلة اللي غلطت فيها في الامتحانات والكويزات، ونجهّزلك أسئلة جديدة من نفس الدروس والموضوعات.</p>' +
       '<div class="grid"><a class="card grade" href="#/drill"><div class="row">' +
@@ -517,7 +524,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v96';
+  var VERSION = 'v97';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1009,6 +1016,7 @@
     if (window.renderChallenge && (p[0] === 'challenge' || p[0] === 'c')) { window.renderChallenge(app, p); decorate(); return; }
     if (window.PROG && p[0] === 'me') { window.PROG.renderHistory(app, header); decorate(); return; }
     if (window.REMIND && p[0] === 'remind') { window.REMIND.render(app, header); decorate(); return; }
+    if (p[0] === 'plan' && window.PLAN) { window.PLAN.render(app, header); decorate(); return; }
     if (p[0] === 'drill') { freshPaperEntry = true; renderPaper('all', 'drill', 'drill'); decorate(); if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} } return; }
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
