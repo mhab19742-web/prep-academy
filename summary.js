@@ -16,7 +16,19 @@
     return (d.subjects && d.subjects[s]) || null;
   }
 
-  function render(mount, headerFn, g, t, s) {
+  function unitMap(g, t, s) {
+    try { return (window.UNITS && window.UNITS[g + '|' + (t === 't2' ? 't2' : 't1') + '|' + s]) || {}; } catch (e) { return {}; }
+  }
+  function unitOrder(lessons, map) {
+    var seen = {}, out = [];
+    lessons.forEach(function (l) {
+      var u = map[l.id];
+      if (u && !seen[u]) { seen[u] = 1; out.push(u); }
+    });
+    return out;
+  }
+
+  function render(mount, headerFn, g, t, s, unitIdx) {
     var sb = subjectOf(g, t, s);
     var head = headerFn ? headerFn('ملخص المادة', 'صفحة واحدة · جاهزة للطباعة', '#/' + g + '/' + (t || 't1') + '/' + s) : '';
     if (!sb) {
@@ -26,23 +38,35 @@
     var lessons = (sb.lessons || []).map(function (l0) {
       return (window.ADMIN && window.ADMIN.apply) ? window.ADMIN.apply(g, s, l0) : l0;
     });
-    var shown = 2;
+    var umap = unitMap(g, t, s);
+    var uorder = unitOrder(lessons, umap);
+    var isUnit = (unitIdx !== undefined && unitIdx !== null && unitIdx !== '' && uorder.length > 0);
+    var unitName = isUnit ? uorder[+unitIdx] : '';
+    if (isUnit) lessons = lessons.filter(function (l) { return umap[l.id] === unitName; });
+    var shown = isUnit ? 5 : 2;
     var blocks = lessons.map(function (l, i) {
       var keys = (l.keys || []).slice(0, 2).map(function (k) { return '<li>' + esc(cut(k, 95)) + '</li>'; }).join('');
       return '<div class="osum-item"><div class="osum-h"><span class="osum-n">' + (i + 1) + '</span>' + esc(l.title) + '</div>' +
         (keys ? '<ul>' + keys + '</ul>' : '') + '</div>';
     }).join('');
 
-    var body = '<div class="wrap">' +
+    var chips = '';
+    if (!isUnit && uorder.length) {
+      chips = '<div class="osum-units"><div class="meta" style="margin-bottom:8px">ملخص لكل وحدة على ورقة لوحدها:</div><div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        uorder.map(function (u, i) {
+          return '<a class="ltool" href="#/sum/' + g + '/' + (t || 't1') + '/' + s + '/u/' + i + '">' + esc(u) + '</a>';
+        }).join('') + '</div></div>';
+    }
+    var body = '<div class="wrap">' + chips +
       '<div class="osum-tools"><button class="ltool printbtn" id="osumprint" type="button">🖨 اطبع الملخص / احفظ PDF</button>' +
-      '<a class="btn ghost" href="#/' + g + '/' + (t || 't1') + '/' + s + '">رجوع للمادة</a></div>' +
+      '<a class="btn ghost" href="' + (isUnit ? ('#/sum/' + g + '/' + (t || 't1') + '/' + s) : ('#/' + g + '/' + (t || 't1') + '/' + s)) + '">' + (isUnit ? 'ملخص المادة كله' : 'رجوع للمادة') + '</a></div>' +
       '<div class="osum">' +
       '<div class="osum-top">الجمهورية العربية المصرية — وزارة التربية والتعليم</div>' +
-      '<div class="osum-title">ملخص ' + esc(sb.name) + ' — ' + esc(GRADES[g] || '') + ' · ' + esc(TERMS[t] || TERMS.t1) + '</div>' +
+      '<div class="osum-title">' + (isUnit ? ('ملخص الوحدة: ' + esc(unitName) + ' — ' + esc(sb.name)) : ('ملخص ' + esc(sb.name) + ' — ' + esc(GRADES[g] || ''))) + ' · ' + esc(TERMS[t] || TERMS.t1) + '</div>' +
       '<div class="osum-row"><span>اسم الطالب: ....................................</span><span>التاريخ: ....../....../..........</span></div>' +
-      '<div class="osum-count">' + lessons.length + ' درس · أهم ' + shown + ' نقطة لكل درس</div>' +
+      '<div class="osum-count">' + lessons.length + ' درس · أهم ' + shown + ' نقطة لكل درس' + (isUnit ? '' : (' · ' + uorder.length + ' وحدة')) + '</div>' +
       '<div class="osum-grid">' + blocks + '</div>' +
-      '<div class="osum-foot">ملخص سريع للمراجعة — التفاصيل الكاملة والكويزات في التطبيق.</div>' +
+      '<div class="osum-foot">' + (isUnit ? ('ملخص وحدة واحدة (' + esc(unitName) + ') — ' + lessons.length + ' درس. ') : '') + 'ملخص سريع للمراجعة — التفاصيل الكاملة والكويزات في التطبيق.</div>' +
       '</div></div>';
     mount.innerHTML = head + body;
 
