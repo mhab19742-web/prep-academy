@@ -263,3 +263,43 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
   mark{background:#ffe680 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   a{color:#000 !important;text-decoration:none}
 }
+
+/* ===== ورقة الوزارة (وضع رسمي) ===== */
+.mo-tools .modes{margin:0 0 12px}
+.mofficial{background:#fff;color:#111;border-radius:14px;padding:22px 18px;border:1px solid #d4d4d8;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);font-family:"Times New Roman","Amiri",serif}
+.mo-ministry{text-align:center;font-weight:800;font-size:17px;line-height:1.7;margin-bottom:12px}
+.mo-row{display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap;font-size:13.5px;margin:6px 0}
+.mo-title{text-align:center;font-weight:800;font-size:19px;margin:14px 0 10px;border-top:1.5px solid #111;border-bottom:1.5px solid #111;padding:8px 0}
+.mo-table{width:100%;border-collapse:collapse;margin-bottom:10px}
+.mo-table th,.mo-table td{border:1px solid #111;padding:5px 8px;font-size:13px;text-align:right}
+.mo-table th{background:#f2f2f2;width:30%;font-weight:700}
+.mo-instr{border:1px dashed #555;padding:8px 10px;font-size:12.5px;margin:10px 0 14px;background:#fafafa;line-height:1.8}
+.mo-timer{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#111;color:#fff;
+  border-radius:10px;padding:8px 12px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+.mo-timer .timer{color:#fca5a5;font-weight:800;font-size:16px}
+.mo-timer .submit{background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-family:inherit;font-weight:700;cursor:pointer}
+.mo-end{text-align:center;font-weight:800;margin-top:16px;border-top:1.5px solid #111;padding-top:10px}
+.mofficial .section-head{color:#111;border-bottom:1.5px solid #111}
+.mofficial .section{margin-top:16px}
+.mofficial .q{background:#fff;border:0;color:#111;padding:0 0 10px}
+.mofficial .qt{color:#111;font-weight:700;font-size:15px;line-height:1.9}
+.mofficial .opt{background:#fff;border:1px solid #555;color:#111;border-radius:6px}
+.mofficial .opt.picked{background:#fee2e2;border-color:#b91c1c;color:#111}
+.mofficial .essay{background:#fff;color:#111;border:1px solid #555}
+.mofficial .passage{background:#f7f7f7;border:1px solid #999;color:#111}
+.mofficial .badge{background:#eee;color:#111;border:1px solid #111}
+
+@media print{
+  .mo-tools{display:none !important}
+  .mofficial{box-shadow:none !important;border:0 !important;padding:0 !important;background:#fff !important;color:#000 !important;border-radius:0 !important}
+  .mo-timer{display:none !important}
+  .mo-ministry{font-size:13pt;color:#000 !important}
+  .mo-title{font-size:14pt;color:#000 !important;border-color:#000 !important}
+  .mo-row{font-size:10pt;color:#000 !important}
+  .mo-table th,.mo-table td{border:1px solid #000 !important;color:#000 !important;font-size:10pt;background:#fff !important}
+  .mo-table th{background:#eee !important}
+  .mo-instr{border:1px solid #000 !important;background:#fff !important;color:#000 !important;font-size:9.5pt}
+  .mo-end{color:#000 !important;border-top:1.5px solid #000}
+  .mofficial .opt,.mofficial .essay,.mofficial .qt,.mofficial .section-head,.mofficial .passage{color:#000 !important;border-color:#000 !important;background:#fff !important}
+}
