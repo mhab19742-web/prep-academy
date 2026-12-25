@@ -338,3 +338,7 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
 @media print{
   .osum-units{display:none !important}
 }
+.osum-gist{font-size:10.5px;color:#333;margin:2px 0 2px;line-height:1.6}
+@media print{
+  .osum-gist{font-size:7.4pt !important;color:#000 !important;line-height:1.35}
+}
