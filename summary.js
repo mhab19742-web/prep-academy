@@ -62,9 +62,9 @@
       '<a class="btn ghost" href="' + (isUnit ? ('#/sum/' + g + '/' + (t || 't1') + '/' + s) : ('#/' + g + '/' + (t || 't1') + '/' + s)) + '">' + (isUnit ? 'ملخص المادة كله' : 'رجوع للمادة') + '</a></div>' +
       '<div class="osum">' +
       '<div class="osum-top">الجمهورية العربية المصرية — وزارة التربية والتعليم</div>' +
-      '<div class="osum-title">' + (isUnit ? ('ملخص الوحدة: ' + esc(unitName) + ' — ' + esc(sb.name)) : ('ملخص ' + esc(sb.name) + ' — ' + esc(GRADES[g] || ''))) + ' · ' + esc(TERMS[t] || TERMS.t1) + '</div>' +
+      '<div class="osum-title">' + (isUnit ? ('ملخص ' + esc(unitName) + ' — ' + esc(sb.name)) : ('ملخص ' + esc(sb.name) + ' — ' + esc(GRADES[g] || ''))) + ' · ' + esc(TERMS[t] || TERMS.t1) + '</div>' +
       '<div class="osum-row"><span>اسم الطالب: ....................................</span><span>التاريخ: ....../....../..........</span></div>' +
-      '<div class="osum-count">' + lessons.length + ' درس · أهم ' + shown + ' نقطة لكل درس' + (isUnit ? '' : (' · ' + uorder.length + ' وحدة')) + '</div>' +
+      '<div class="osum-count">' + lessons.length + ' درس · أهم ' + shown + ' نقطة لكل درس' + (isUnit ? '' : (' · ' + (uorder.length === 2 ? 'وحدتين' : uorder.length + ' وحدات'))) + '</div>' +
       '<div class="osum-grid">' + blocks + '</div>' +
       '<div class="osum-foot">' + (isUnit ? ('ملخص وحدة واحدة (' + esc(unitName) + ') — ' + lessons.length + ' درس. ') : '') + 'ملخص سريع للمراجعة — التفاصيل الكاملة والكويزات في التطبيق.</div>' +
       '</div></div>';
