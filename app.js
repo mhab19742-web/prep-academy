@@ -261,6 +261,13 @@
       '<div><h3>درّبني على اللي بغلط فيه</h3>' +
       '<div class="meta">أسئلة جديدة من موضوعات أخطائك · نتيجتها بتتحفظ في سجلي</div></div>' +
       '<span class="chev">‹</span></div></a></div>' +
+      '<h2 class="sec">🔑 حسابي على كل الأجهزة</h2>' +
+      '<p class="sub">كود واحد بس — تفتح بيه تقدمك على الموبايل والتابلت والكمبيوتر. من غير إيميل ولا باسورد.</p>' +
+      '<div class="grid"><a class="card grade" href="#/account"><div class="row">' +
+      '<div class="ico" style="background:#241a1a;color:#fca5a5">🔑</div>' +
+      '<div><h3>حسابي</h3>' +
+      '<div class="meta">كود للحساب · مزامنة تقدمك · من غير إيميل</div></div>' +
+      '<span class="chev">‹</span></div></a></div>' +
       '<h2 class="sec">⚔️ تحدي صاحبك</h2>' +
       '<p class="sub">اختار مادة، جاوب ١٠ أسئلة، وابعت اللينك لصاحبك — واللي يكسب ياخد شهادة.</p>' +
       '<div class="grid"><a class="card grade" href="#/challenge"><div class="row">' +
@@ -531,7 +538,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v102';
+  var VERSION = 'v103';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1027,6 +1034,7 @@
     if (p[0] === 'plan' && window.PLAN) { window.PLAN.render(app, header); decorate(); return; }
     if (p[0] === 'drill') { freshPaperEntry = true; renderPaper('all', 'drill', 'drill'); decorate(); if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} } return; }
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
+    if (window.ACC && p[0] === 'account') { window.ACC.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
       var qq = '';
       try { qq = decodeURIComponent(p.slice(1).join('/') || ''); } catch (e) { qq = ''; }
