@@ -3,9 +3,9 @@
   var KEY = 'mzakra-prep-progress-v1';
   var DONE_KEY = 'mzakra-prep-v1';
   var GRADES = { g1: 'الصف الأول الإعدادي', g2: 'الصف الثاني الإعدادي', g3: 'الصف الثالث الإعدادي' };
-  var SUBJ = { ar: 'اللغة العربية', en: 'English', st: 'الدراسات الاجتماعية', sc: 'العلوم', ma: 'الرياضيات', full: 'امتحان شامل' };
+  var SUBJ = { ar: 'اللغة العربية', en: 'English', st: 'الدراسات الاجتماعية', sc: 'العلوم', ma: 'الرياضيات', full: 'امتحان شامل', drill: 'تدريب على أخطائك' };
   var TERM = { t1: 'الترم الأول', t2: 'الترم الثاني' };
-  var KIND = { exam: 'امتحان', quiz: 'كويز', study: 'مذاكرة' };
+  var KIND = { exam: 'امتحان', quiz: 'كويز', study: 'مذاكرة', drill: 'تدريب' };
 
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function load() {
