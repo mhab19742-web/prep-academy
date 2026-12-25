@@ -27,7 +27,7 @@
       return (window.ADMIN && window.ADMIN.apply) ? window.ADMIN.apply(g, s, l0) : l0;
     });
     var blocks = lessons.map(function (l, i) {
-      var keys = (l.keys || []).slice(0, 3).map(function (k) { return '<li>' + esc(cut(k, 110)) + '</li>'; }).join('');
+      var keys = (l.keys || []).slice(0, 2).map(function (k) { return '<li>' + esc(cut(k, 95)) + '</li>'; }).join('');
       return '<div class="osum-item"><div class="osum-h"><span class="osum-n">' + (i + 1) + '</span>' + esc(l.title) + '</div>' +
         (keys ? '<ul>' + keys + '</ul>' : '') + '</div>';
     }).join('');
