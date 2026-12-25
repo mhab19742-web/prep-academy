@@ -261,6 +261,13 @@
       '<div><h3>درّبني على اللي بغلط فيه</h3>' +
       '<div class="meta">أسئلة جديدة من موضوعات أخطائك · نتيجتها بتتحفظ في سجلي</div></div>' +
       '<span class="chev">‹</span></div></a></div>' +
+      '<h2 class="sec">🃏 كروت المراجعة</h2>' +
+      '<p class="sub">مراجعة سريعة قبل الامتحان: بطاقات للتعريفات وأسئلة الكويز، واللي مش عارفه بيرجعلك تاني.</p>' +
+      '<div class="grid"><a class="card grade" href="#/cards"><div class="row">' +
+      '<div class="ico" style="background:#1a1a24;color:#a5b4fc">🃏</div>' +
+      '<div><h3>كروت المراجعة</h3>' +
+      '<div class="meta">أعرفها / مش عارفها · من دروسك</div></div>' +
+      '<span class="chev">‹</span></div></a></div>' +
       '<h2 class="sec">🔑 حسابي على كل الأجهزة</h2>' +
       '<p class="sub">كود واحد بس — تفتح بيه تقدمك على الموبايل والتابلت والكمبيوتر. من غير إيميل ولا باسورد.</p>' +
       '<div class="grid"><a class="card grade" href="#/account"><div class="row">' +
@@ -540,7 +547,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v104';
+  var VERSION = 'v105';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1037,6 +1044,7 @@
     if (p[0] === 'drill') { freshPaperEntry = true; renderPaper('all', 'drill', 'drill'); decorate(); if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} } return; }
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.ACC && p[0] === 'account') { window.ACC.render(app, header); decorate(); return; }
+    if (window.CARDS && p[0] === 'cards') { try { app.removeAttribute('data-cards'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); if (app.getAttribute('data-s') === null) app.setAttribute('data-s', 'ar'); } catch (e) {} window.CARDS.render(app, header); decorate(); return; }
     if (window.ADMIN && p[0] === 'admin') { try { app.removeAttribute('data-edit'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); } catch (e) {} window.ADMIN.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
       var qq = '';
