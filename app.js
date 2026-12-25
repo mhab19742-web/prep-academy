@@ -517,7 +517,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v95';
+  var VERSION = 'v96';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -623,8 +623,18 @@
     if (!weak.length) return null;
     var seen = {}, usedQ = {};
     weak.forEach(function (w) { (w.texts || []).forEach(function (t) { usedQ[String(t).trim()] = 1; }); });
-    var sections = [], count = 0;
+    var groups = {};
     weak.forEach(function (w) {
+      var gk = w.g + '|' + w.s + '|' + w.t;
+      if (!groups[gk]) groups[gk] = { g: w.g, s: w.s, t: w.t, topics: [], score: 0, texts: [] };
+      if (w.topic) groups[gk].topics.push(String(w.topic));
+      groups[gk].score += (w.wrong * 2 + w.low);
+      groups[gk].texts = groups[gk].texts.concat(w.texts || []);
+    });
+    var grouped = Object.keys(groups).map(function (k) { return groups[k]; })
+      .sort(function (a, b) { return b.score - a.score; });
+    var sections = [], count = 0;
+    grouped.forEach(function (w) {
       if (count >= 10) return;
       var d = rawGrade(w.g);
       if (!d) return;
@@ -634,7 +644,7 @@
       var pool = [];
       sb.exams.forEach(function (p) {
         (p.sections || []).forEach(function (sec) {
-          var same = w.topic && String(sec.name || '').indexOf(String(w.topic).slice(0, 10)) >= 0;
+          var same = w.topics.some(function (tp) { return tp && String(sec.name || '').indexOf(String(tp).slice(0, 10)) >= 0; });
           (sec.items || []).forEach(function (it) {
             if (!it.o || typeof it.a !== 'number') return;
             var q = String(it.q || '').trim();
@@ -645,7 +655,7 @@
       });
       if (!pool.length) return;
       pool.sort(function (a, b) { return (b.same ? 1 : 0) - (a.same ? 1 : 0); });
-      var want = Math.min(10 - count, Math.max(3, Math.ceil(10 / Math.max(1, weak.length))));
+      var want = Math.min(10 - count, Math.max(3, Math.ceil(10 / Math.max(1, grouped.length))));
       var picked = pool.slice(0, want);
       picked.forEach(function (x) { seen[x.q] = 1; });
       if (!picked.length) return;
@@ -864,7 +874,7 @@
     if (window.PROG) {
       try {
         examState.prevBest = window.PROG.best(g, s, CUR_TERM, p.id);
-        window.PROG.record({ kind: 'exam', g: g, s: s, t: CUR_TERM, pid: p.id, title: p.title, score: examState.total, total: examState.mcqTotal, used: examState.used, wrong: examState.wrongList || [] });
+        window.PROG.record({ kind: (s === 'drill') ? 'drill' : 'exam', g: g, s: s, t: CUR_TERM, pid: p.id, title: p.title, score: examState.total, total: examState.mcqTotal, used: examState.used, wrong: examState.wrongList || [] });
       } catch (e) {}
     }
     renderExamResult(g, s, p);
