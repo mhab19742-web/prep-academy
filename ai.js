@@ -190,6 +190,22 @@
     }
   );
 
+  /* الموديل ساعات بيكتب المعادلات بصيغة LaTeX — بنشيل العلامات تسيب المعادلة مفهومة */
+  function tidyMath(t) {
+    return String(t || '')
+      .replace(/\\\[([\s\S]*?)\\\]/g, '$1')
+      .replace(/\\\(([\s\S]*?)\\\)/g, '$1')
+      .replace(/\$\$([\s\S]*?)\$\$/g, '$1')
+      .replace(/\\text\{([^{}]*)\}/g, '$1')
+      .replace(/\\mathrm\{([^{}]*)\}/g, '$1')
+      .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2')
+      .replace(/\\Delta/g, 'Δ').replace(/\\times/g, '×').replace(/\\div/g, '÷')
+      .replace(/\\cdot/g, '·').replace(/\\approx/g, '≈')
+      .replace(/\\le/g, '≤').replace(/\\ge/g, '≥').replace(/\\%/g, '%')
+      .replace(/\\([A-Za-z]+)/g, '$1')
+      .replace(/[ \t]{2,}/g, ' ');
+  }
+
   function hasArabic(t) { return /[\u0600-\u06FF]/.test(String(t || '')); }
   /* رد مش عربي أو فيه رموز بايظة = فشل، نكمّل على اللي بعده */
   function usable(txt, q) {
@@ -240,7 +256,7 @@
       if (!q.trim()) return resolve({ text: 'اكتب سؤالك الأول.' });
 
       askModel(q).then(function (txt) {
-        resolve({ text: txt });
+        resolve({ text: tidyMath(txt) });
       }).catch(function () {
         resolve({
           text: 'مش قادر أوصل للموديل دلوقتي. جرّب تاني بعد شوية.',
