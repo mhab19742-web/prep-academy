@@ -46,8 +46,9 @@
     var shown = isUnit ? 5 : 2;
     var blocks = lessons.map(function (l, i) {
       var keys = (l.keys || []).slice(0, 2).map(function (k) { return '<li>' + esc(cut(k, 95)) + '</li>'; }).join('');
+      var gist = (isUnit && l.explain && l.explain[0]) ? ('<div class="osum-gist">' + esc(cut(l.explain[0], 150)) + '</div>') : '';
       return '<div class="osum-item"><div class="osum-h"><span class="osum-n">' + (i + 1) + '</span>' + esc(l.title) + '</div>' +
-        (keys ? '<ul>' + keys + '</ul>' : '') + '</div>';
+        gist + (keys ? '<ul>' + keys + '</ul>' : '') + '</div>';
     }).join('');
 
     var chips = '';
