@@ -543,11 +543,18 @@
     app.innerHTML = header('امتحانات ' + sb.name, GRADE_TITLES[g], '#/' + g + T() + '/' + s) +
       '<div class="wrap"><h1 class="page">أوراق الامتحان</h1>' + gradeStrip(g, s) +
       '<p class="sub">كل ورقة بنفس ترتيب ورقة الوزارة: بيانات الورقة، ثم الأسئلة بالدرجات، وفي الآخر الإجابة النموذجية.</p>' +
+      '<div class="card" style="margin:0 0 14px;border-color:#b91c1c"><div class="row" style="align-items:center;gap:10px">' +
+      '<div class="ico" style="background:#241a1a;color:#fca5a5">🎓</div>' +
+      '<div style="flex:1"><h3 style="font-size:17px">امتحان رسمي زي الوزارة</h3>' +
+      '<div class="meta">ورقة بيضاء بشكل ورقة الوزارة · وقتها الكامل · تسليم أوتوماتيك لما الوقت يخلص</div></div>' +
+      '<button class="btn" id="mostart">ابدأ</button></div></div>' +
       '<div class="grid">' + list + '</div></div>';
+    var mb = app.querySelector('#mostart');
+    if (mb) mb.onclick = function () { startAttempt(g, s, sb.exams[0].id, 'ministry'); };
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v106';
+  var VERSION = 'v107';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -560,13 +567,13 @@
     };
   }
   /* بداية محاولة جديدة على نفس الورقة */
-  function startAttempt(g, s, pid) {
+  function startAttempt(g, s, pid, view) {
     var sb = subj(g, s), p = null;
     if (s === 'full') p = buildFullPaper(g);
     else if (s === 'drill') p = buildDrillPaper();
     else if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
     clearExamTimer();
-    paperView = 'exam';
+    paperView = (view === 'ministry') ? 'ministry' : 'exam';
     examState = newExamState((CUR_TERM === 't2' ? 't2' : 't1') + ':' + pid, p);
     renderPaper(g, s, pid);
   }
@@ -744,17 +751,36 @@
     var modes = '<div class="modes">' +
       '<button class="mode' + (paperView === 'train' ? ' on' : '') + '" data-mode="train">تدريب</button>' +
       '<button class="mode' + (paperView === 'exam' ? ' on' : '') + '" data-mode="exam">امتحان</button>' +
+      '<button class="mode' + (paperView === 'ministry' ? ' on' : '') + '" data-mode="ministry">رسمي زي الوزارة</button>' +
       '<button class="ltool printbtn" id="printpaper" type="button">🖨 اطبع الورقة / احفظ PDF</button>' +
       '</div>';
-    var body = '<div class="wrap">' +
-      '<div class="printhead">' + esc(p.title) + ' · ' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</div>' +
-      '<div class="paperhead"><div class="paper-title">' + esc(p.title) + '</div>' +
-      '<table class="paper-table">' + rows + '</table>' + modes + '</div>';
+    var isMo = (paperView === 'ministry');
+    var body = '<div class="wrap">';
+    if (isMo) {
+      body += '<div class="mo-tools">' + modes + '</div>' +
+        '<div class="mofficial">' +
+        '<div class="mo-ministry">الجمهورية العربية المصرية<br>وزارة التربية والتعليم</div>' +
+        '<div class="mo-row"><span>الإدارة التعليمية: ............................</span><span>المدرسة: ............................</span></div>' +
+        '<div class="mo-row"><span>اسم الطالب: ............................</span><span>رقم الجلوس: ................</span></div>' +
+        '<div class="mo-title">' + esc(p.title) + '</div>' +
+        '<table class="mo-table">' + rows + '</table>' +
+        '<div class="mo-instr">تعليمات: اكتب اسمك ورقم الجلوس الأول. عدد الأسئلة والدرجات مكتوبين مع كل سؤال. الوقت المحدد ' +
+        esc(String((p.header && (p.header['الزمن'] || p.header['Time'])) || '')) +
+        ' — والورقة بتتسلّم لوحدها لما الوقت يخلص. راجع إجاباتك قبل التسليم.</div>' +
+        '<div class="mo-timer"><span class="timer" id="extimer">⏱ ' + fmtClock(examState.left) + '</span>' +
+        '<button class="submit" id="exsubmit">سلّم الورقة</button></div>';
+    } else {
+      body += '<div class="printhead">' + esc(p.title) + ' · ' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</div>' +
+        '<div class="paperhead"><div class="paper-title">' + esc(p.title) + '</div>' +
+        '<table class="paper-table">' + rows + '</table>' + modes + '</div>';
+    }
 
-    if (paperView === 'exam') {
-      body += '<div class="exambar"><span class="timer" id="extimer">⏱ ' + fmtClock(examState.left) + '</span>' +
-        '<button class="submit" id="exsubmit">سلّم الورقة</button></div>' +
-        '<div class="note">في وضع الامتحان مفيش إجابات بتظهر. جاوب وخلّص وبعدين سلّم الورقة تشوف درجتك والمراجعة.</div>';
+    if (paperView === 'exam' || isMo) {
+      if (!isMo) {
+        body += '<div class="exambar"><span class="timer" id="extimer">⏱ ' + fmtClock(examState.left) + '</span>' +
+          '<button class="submit" id="exsubmit">سلّم الورقة</button></div>' +
+          '<div class="note">في وضع الامتحان مفيش إجابات بتظهر. جاوب وخلّص وبعدين سلّم الورقة تشوف درجتك والمراجعة.</div>';
+      }
       p.sections.forEach(function (sec, si) {
         body += '<div class="section"><div class="section-head"><span>' + esc(sec.name) + '</span>' +
           (sec.marks ? '<span class="badge">' + esc(sec.marks) + '</span>' : '') + '</div>';
@@ -773,6 +799,7 @@
         });
         body += '</div>';
       });
+      if (isMo) body += '<div class="mo-end">انتهت الأسئلة — بالتوفيق والنجاح</div></div>';
       body += '</div>';
       app.innerHTML = header(p.title, sb.name + ' · ' + gradeLabel(g), backHref) + body;
       wireModes(g, s, pid);
@@ -843,6 +870,7 @@
         var want = b.dataset.mode;
         if (want === paperView && !examState.submitted) return;
         if (want === 'exam') { startAttempt(g, s, pid); return; }
+        if (want === 'ministry') { startAttempt(g, s, pid, 'ministry'); return; }
         paperView = 'train';
         examState.submitted = false;
         clearExamTimer();
