@@ -322,7 +322,8 @@
   function renderSubject(g, s) {
     var sb = subj(g, s);
     if (!sb) { app.innerHTML = header('المادة', '', '#/' + g) + '<div class="wrap"><div class="empty">المحتوى بيتجهز حالًا.</div></div>'; return; }
-    var list = sb.lessons.map(function (l, i) {
+    var list = sb.lessons.map(function (l0, i) {
+      var l = (window.ADMIN && window.ADMIN.apply) ? window.ADMIN.apply(g, s, l0) : l0;
       var isDone = !!state.done[g + '/' + s + '/' + l.id];
       return '<a class="card' + (isDone ? ' done' : '') + '" href="#/' + g + T() + '/' + s + '/' + l.id + '"><div class="row">' +
         '<div class="lesson-num">' + (i + 1) + '</div>' +
@@ -450,6 +451,7 @@
     var sb = subj(g, s); var l = null;
     if (sb) sb.lessons.forEach(function (x) { if (x.id === id) l = x; });
     if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + T() + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
+    if (window.ADMIN && window.ADMIN.apply) { try { l = window.ADMIN.apply(g, s, l); } catch (e) {} }
     var ytQuery = l.title + ' ' + gradeWord(g) + ' إعدادي ' + SUBJ_TITLES[s];
     var ytHref = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytQuery);
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</span>' +
@@ -538,7 +540,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v103';
+  var VERSION = 'v104';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1035,6 +1037,7 @@
     if (p[0] === 'drill') { freshPaperEntry = true; renderPaper('all', 'drill', 'drill'); decorate(); if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} } return; }
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.ACC && p[0] === 'account') { window.ACC.render(app, header); decorate(); return; }
+    if (window.ADMIN && p[0] === 'admin') { try { app.removeAttribute('data-edit'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); } catch (e) {} window.ADMIN.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
       var qq = '';
       try { qq = decodeURIComponent(p.slice(1).join('/') || ''); } catch (e) { qq = ''; }
