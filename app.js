@@ -361,6 +361,11 @@
       '<div class="wrap"><h1 class="page">' + esc(sb.name) + '</h1>' +
       termStrip(g) + gradeStrip(g, s) +
       '<p class="sub">' + (sb.intro ? esc(sb.intro) : 'الدروس مرتبة زي المنهج. ذاكر الدرس، راجع أهم النقط، وجرّب الكويز.') + '</p>' +
+      '<div class="card" style="margin:0 0 14px;border-color:#3f3f46"><div class="row" style="align-items:center;gap:10px">' +
+      '<div class="ico" style="background:#1a2418;color:#86efac">📄</div>' +
+      '<div style="flex:1"><h3 style="font-size:17px">ملخص المادة في صفحة</h3>' +
+      '<div class="meta">كل درس وأهم ٣ نقط فيه · ورقة واحدة تتطبع</div></div>' +
+      '<a class="btn ghost" href="#/sum/' + g + T() + '/' + s + '">افتح</a></div></div>' +
       '<div class="grid">' + list + '</div>' + examCard + '</div>';
   }
 
@@ -554,7 +559,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v107';
+  var VERSION = 'v108';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1072,6 +1077,7 @@
     if (p[0] === 'drill') { freshPaperEntry = true; renderPaper('all', 'drill', 'drill'); decorate(); if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} } return; }
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.ACC && p[0] === 'account') { window.ACC.render(app, header); decorate(); return; }
+    if (p[0] === 'sum' && window.SUM) { var sg = p[1] || 'g2', stm = (p[2] === 't2' ? 't2' : 't1'), ssb = p[3] || 'ar'; CUR_TERM = stm; window.SUM.render(app, header, sg, stm, ssb); decorate(); return; }
     if (window.CARDS && p[0] === 'cards') { try { app.removeAttribute('data-cards'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); if (app.getAttribute('data-s') === null) app.setAttribute('data-s', 'ar'); } catch (e) {} window.CARDS.render(app, header); decorate(); return; }
     if (window.ADMIN && p[0] === 'admin') { try { app.removeAttribute('data-edit'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); } catch (e) {} window.ADMIN.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
