@@ -104,7 +104,20 @@
     var head = headerFn ? headerFn('خطة مذاكرة', 'خطة يومية من المنهج والوقت الباقي', '#/') : '';
     if (!cfg.g) { cfg = { g: 'g2', t: 't1', date: '', perDay: 3 }; }
 
-    var plan = (cfg.date) ? buildPlan(cfg) : null;
+    var plan = null;
+    if (cfg.date) {
+      var todayK = dayKey();
+      var snapOk = cfg.days && cfg.days.length && cfg.days[0].date <= todayK && cfg.days[cfg.days.length - 1].date >= todayK;
+      if (snapOk) {
+        plan = { empty: false, totalLeft: cfg.totalLeft || 0, perDay: cfg.perDay, daysLeft: cfg.daysLeft || cfg.days.length, days: cfg.days };
+      } else {
+        plan = buildPlan(cfg);
+        if (plan && !plan.empty) {
+          cfg.days = plan.days; cfg.totalLeft = plan.totalLeft; cfg.daysLeft = plan.daysLeft;
+          save(cfg);
+        }
+      }
+    }
     var body = '<div class="wrap"><h1 class="page">خطة مذاكرة</h1>' +
       '<p class="sub">قولّي امتحانك إمتى وكم درس تقدر تاخد في اليوم، وأنا أقسّم المنهج اللي فاضل عليك على الأيام — درس درس بالاسم، وورقة امتحان كل شوية.</p>' +
       '<div class="card"><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">' +
@@ -121,6 +134,7 @@
       '<label style="display:flex;flex-direction:column;gap:6px;font-weight:700">دروس في اليوم' +
       '<input type="number" min="1" max="12" id="pl-per" value="' + (cfg.perDay || 3) + '" style="width:90px;background:#141417;color:#f4f4f5;border:1px solid #2a2a30;border-radius:10px;padding:9px;font-family:inherit"></label>' +
       '<button class="btn" id="pl-make" style="width:auto;padding:11px 20px">اعمل الخطة</button>' +
+      '<button class="ltool" id="pl-reset">🔄 أعد حساب الخطة</button>' +
       '</div><div class="note" id="pl-note" hidden></div></div>';
 
     if (!cfg.date) {
@@ -141,7 +155,7 @@
     }
 
     var daysLeft = plan.daysLeft;
-    var todayPlan = plan.days[0] || { items: [] };
+    var todayPlan = plan.days.filter(function (d) { return d.date === today; })[0] || { items: [] };
     var doneMapNow = doneMap();
     var doneToday = todayPlan.items.filter(function (it) { return it.type === 'lesson' && doneMapNow[it.g + '/' + it.s + '/' + it.id]; }).length;
     var totalItems = 0;
@@ -166,7 +180,7 @@
     }
 
     body += '<h2 class="sec">🗓️ بكرة وبعده</h2>';
-    plan.days.slice(1, 6).forEach(function (d) {
+    plan.days.filter(function (d) { return d.date > today; }).slice(0, 5).forEach(function (d) {
       var names = d.items.map(function (it) { return (it.type === 'paper' ? '📝 ' : '') + it.title; });
       body += '<div class="card" style="margin-bottom:8px"><div class="meta">' + esc(d.date) + ' · ' + arabicNum(d.items.length) + ' مهمة</div>' +
         '<div style="font-size:15px;margin-top:6px">' + names.map(esc).join(' · ') + '</div></div>';
@@ -182,6 +196,13 @@
   }
 
   function wire(mount, cfg) {
+    var rs = mount.querySelector('#pl-reset');
+    if (rs) rs.onclick = function () {
+      var cur = load();
+      delete cur.days; delete cur.totalLeft; delete cur.daysLeft;
+      save(cur);
+      render(mount, lastHeader);
+    };
     var btn = mount.querySelector('#pl-make');
     if (!btn) return;
     btn.onclick = function () {
