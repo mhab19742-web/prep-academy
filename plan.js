@@ -80,7 +80,10 @@
       days.push({ date: dk, items: items });
       day = new Date(day.getTime() + 86400000);
     }
-    return { empty: false, totalLeft: totalLeft, perDay: perDay, daysLeft: daysLeft, days: days };
+    var capacity = perDay * daysLeft;
+    var neededPerDay = Math.ceil(totalLeft / Math.max(1, daysLeft));
+    return { empty: false, totalLeft: totalLeft, perDay: perDay, daysLeft: daysLeft, days: days,
+      capacity: capacity, overflow: Math.max(0, totalLeft - capacity), neededPerDay: neededPerDay };
   }
 
   function itemHref(it) {
@@ -168,6 +171,16 @@
       '<div class="meta">' + arabicNum(plan.perDay) + ' درس في اليوم · خطة ' + arabicNum(plan.days.length) + ' يوم</div></div>' +
       '</div>';
 
+    if (plan.overflow > 0) {
+      var canFit = plan.neededPerDay <= 12;
+      body += '<div class="card" style="border-color:#b91c1c;margin-top:12px">' +
+        '<h3 style="font-size:17px;color:#fca5a5;margin-bottom:6px">⚠️ الخطة دي مش هتلحق المنهج</h3>' +
+        '<div class="meta">فاضل ' + arabicNum(plan.totalLeft) + ' درس، وباقي ' + arabicNum(daysLeft) + ' يوم. بخطة ' + arabicNum(plan.perDay) + ' درس في اليوم هتخلص ' + arabicNum(plan.capacity) + ' درس بس — يعني ' + arabicNum(plan.overflow) + ' درس مش هيتجدولوا خالص.</div>' +
+        (canFit
+          ? '<button class="btn" id="pl-boost" style="margin-top:12px">وزّعها كلها: ' + arabicNum(plan.neededPerDay) + ' درس في اليوم</button>'
+          : '<div class="note" style="margin-top:10px">عشان تلحق كل الدروس محتاج ' + arabicNum(plan.neededPerDay) + ' درس في اليوم، وده أكتر من ١٢. قلّل المدة (اختار مادة واحدة) أو ابدأ بدري.</div>') +
+        '</div>';
+    }
     body += '<h2 class="sec">📅 خطة النهاردة (' + esc(today) + ')</h2>';
     if (!todayPlan.items.length) {
       body += '<div class="empty">مفيش حاجة متبقية النهاردة — خلصت خطة اليوم 👌</div>';
@@ -196,6 +209,14 @@
   }
 
   function wire(mount, cfg) {
+    var boost = mount.querySelector('#pl-boost');
+    if (boost) boost.onclick = function () {
+      var planNow = buildPlan(cfg);
+      var need = Math.min(12, Math.max(1, planNow.neededPerDay || cfg.perDay));
+      cfg.perDay = need;
+      try { save(cfg); } catch (e) {}
+      render(mount, lastHeader);
+    };
     var rs = mount.querySelector('#pl-reset');
     if (rs) rs.onclick = function () {
       var cur = load();
