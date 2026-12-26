@@ -485,6 +485,8 @@ sup{font-size:.72em;vertical-align:super;line-height:0}
   .moecard,.moechev,.lbtns{display:none !important}
   .moepage{border:0 !important;margin:0 !important;break-after:page;page-break-after:always;border-radius:0 !important}
   .moepage:last-child{break-after:auto;page-break-after:auto}
-  .moepage img{width:100% !important}
+  .moepage img{width:auto !important;max-width:100% !important;max-height:262mm !important;height:auto !important;margin:0 auto !important}
+  .moepages{margin:0 !important}
+  .wrap>.pill,.wrap>h1.page,.wrap>.note{display:none !important}
   .moeload{display:none !important}
 }
