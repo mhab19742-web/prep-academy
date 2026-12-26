@@ -472,6 +472,8 @@
     for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; }
     return h >>> 0;
   }
+  var OLET = ['أ', 'ب', 'ج', 'د', 'هـ'];
+  function olabel(i) { return '<span class="olab">' + (OLET[i] || (i + 1)) + ')</span> '; }
   function shuffleQuestion(q) {
     if (!q || !q.o || q.o.length < 2 || typeof q.a !== 'number') return q;
     var correct = q.o[q.a];
@@ -618,7 +620,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v118';
+  var VERSION = 'v119';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -796,6 +798,25 @@
     };
   }
 
+  /* ورقة إجابة (بابل شيت) — بتظهر في الطباعة بس */
+  function bubbleSheet(p) {
+    var rows = '';
+    var n = 0;
+    (p.sections || []).forEach(function (sec, si) {
+      (sec.items || []).forEach(function (it, ii) {
+        if (!it.o) return;
+        n++;
+        var cells = '';
+        for (var i = 0; i < it.o.length; i++) cells += '<span class="bub"><b>' + (OLET[i] || (i + 1)) + '</b></span>';
+        rows += '<div class="brow"><span class="bnum">' + (si + 1) + '.' + (ii + 1) + '</span>' + cells + '</div>';
+      });
+    });
+    if (!n) return '';
+    return '<div class="bubblesheet"><h3>ورقة الإجابة — ظلّل الدايرة الصح</h3>' +
+      '<div class="bgrid">' + rows + '</div>' +
+      '<div class="bnote">اسم الطالب: ............................................ رقم الجلوس: ................</div></div>';
+  }
+
   function renderPaper(g, s, pid) {
     var sb = subj(g, s), p = null;
     if (s === 'full') { sb = { name: 'امتحان شامل', icon: '🏁' }; p = buildFullPaper(g); }
@@ -869,7 +890,7 @@
           body += '<div class="q" data-q="' + k + '"><div class="qt">' + (si + 1) + '.' + (ii + 1) + ') ' + txt(it.q, s) + '</div>';
           if (it.o) {
             it.o.forEach(function (o, oi) {
-              body += '<button class="opt xopt' + (examState.answers[k] === oi ? ' picked' : '') + '" data-q="' + k + '" data-o="' + oi + '">' + txt(o, s) + '</button>';
+              body += '<button class="opt xopt' + (examState.answers[k] === oi ? ' picked' : '') + '" data-q="' + k + '" data-o="' + oi + '">' + olabel(oi) + txt(o, s) + '</button>';
             });
           } else {
             body += '<textarea class="essay" data-k="' + k + '" rows="3" placeholder="اكتب إجابتك هنا…">' + esc(examState.texts[k] || '') + '</textarea>';
@@ -879,6 +900,7 @@
         body += '</div>';
       });
       if (isMo) body += '<div class="mo-end">انتهت الأسئلة — بالتوفيق والنجاح</div></div>';
+      body += bubbleSheet(p);
       body += '<div class="submitzone"><button class="btn" id="exsubmit" disabled>سلّم الورقة</button>' +
         '<div class="note" id="subnote">لازم تجاوب سؤال واحد على الأقل قبل التسليم — والتسليم محتاج تأكيد.</div></div>';
       body += '</div>';
@@ -897,7 +919,7 @@
         var n = (si + 1) + '.' + (ii + 1);
         body += '<div class="q" data-q="' + si + '-' + ii + '"><div class="qt">' + n + ') ' + txt(it.q, s) + '</div>';
         if (it.o) {
-          it.o.forEach(function (o, oi) { body += '<button class="opt" data-q="' + si + '-' + ii + '" data-o="' + oi + '">' + txt(o, s) + '</button>'; });
+          it.o.forEach(function (o, oi) { body += '<button class="opt" data-q="' + si + '-' + ii + '" data-o="' + oi + '">' + olabel(oi) + txt(o, s) + '</button>'; });
           body += '<div class="why" hidden></div>';
           answers.push({ n: n, a: it.o[it.a], why: it.why });
         } else {
@@ -911,7 +933,7 @@
     });
     body += '<div class="modelans"><h3>الإجابة النموذجية</h3>' +
       answers.map(function (x) { return '<div class="ansrow"><b>' + esc(x.n) + '</b> ' + blk(x.a, s) + (x.why ? ' — ' + txt(x.why, s) : '') + '</div>'; }).join('') +
-      '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div></div>';
+      '</div><div class="note">حل الورقة كاملة في وقتها الأول، وبعدين راجع بالإجابة النموذجية.</div>' + bubbleSheet(p) + '</div>';
     app.innerHTML = header(p.title, sb.name + ' · ' + gradeLabel(g), backHref) + body;
     wireModes(g, s, pid);
 
