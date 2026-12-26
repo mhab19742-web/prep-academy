@@ -28,7 +28,7 @@ window.EXPLAIN_FILES = {
   },
   'g2|t2|en': {
     file: 'explain-g2-en-t2.js',
-    ids: ['t2en1', 't2en2', 't2en3']
+    ids: ['t2en1', 't2en2', 't2en3', 't2en4', 't2en5', 't2en6', 't2en7']
   },
   'g3|t1|ar': {
     file: 'explain-g3-ar-t1.js',
