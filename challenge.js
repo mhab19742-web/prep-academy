@@ -48,7 +48,7 @@
     return all.slice(0, QN);
   }
 
-  function header(mount, title, sub, back) {
+  function header(title, sub, back) {
     return '<header class="top"><div class="inner">' +
       (back ? '<button class="back" onclick="location.hash=\'' + back + '\'">→ رجوع</button>' : '') +
       '<div><div class="brand"><span class="logo">⚔️</span><span class="brand-name">' + esc(title) + '</span></div>' +
