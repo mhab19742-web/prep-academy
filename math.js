@@ -22,6 +22,7 @@
     s = s.replace(/\^\s*\{([^}]{1,14})\}/g, '<sup>$1</sup>');
     s = s.replace(/\^\s*([0-9A-Za-z]+)/g, '<sup>$1</sup>');
     s = s.replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>');
+    s = s.replace(/(^|[\s(\[,])(-\d+(?:\.\d+)?)/g, function (_, pre, num) { return pre + hold('<bdi dir="ltr">' + num + '</bdi>'); });
     s = s.replace(/\u0001(\d+)\u0001/g, function (_, i) { return HOLD[+i] || ''; });
     return s;
   }
@@ -32,7 +33,7 @@
   }
   function t(x, y, s, size, anchor, cls) {
     return '<text x="' + x + '" y="' + y + '" font-size="' + (size || 12) + '" text-anchor="' + (anchor || 'middle') +
-      '" class="figtx ' + (cls || '') + '">' + esc(s) + '</text>';
+      '" direction="ltr" class="figtx ' + (cls || '') + '">' + esc(s) + '</text>';
   }
   function line(x1, y1, x2, y2, cls) { return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" class="figln ' + (cls || '') + '"/>'; }
 
@@ -47,7 +48,8 @@
       }
       (f.pts || []).forEach(function (p, i) {
         var x = sc(p.v);
-        out += '<circle cx="' + x + '" cy="' + y + '" r="4" class="figdot"/>' + t(x, y - 12 - (i % 2) * 12, p.l, 11, 'middle', 'figlbl');
+        var dx = (i % 2 ? 12 : -12), dy = -12 - (i % 3) * 13;
+        out += '<circle cx="' + x + '" cy="' + y + '" r="4" class="figdot"/>' + t(x + dx, y + dy, p.l, 11, 'middle', 'figlbl');
       });
       return svg(out, W, 140);
     },
