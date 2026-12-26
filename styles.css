@@ -342,3 +342,10 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
 @media print{
   .osum-gist{font-size:7.4pt !important;color:#000 !important;line-height:1.35}
 }
+
+/* ===== منطقة التسليم ===== */
+.submitzone{margin:20px 0 10px;padding-top:14px;border-top:1px dashed #3f3f46}
+.submitzone .btn{width:100%}
+.submitzone .btn:disabled{opacity:.55;cursor:not-allowed}
+.submitzone .note{margin-top:8px;text-align:center}
+@media print{.submitzone{display:none !important}}
