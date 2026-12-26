@@ -113,9 +113,19 @@
       });
     }
 
+    function hasArabicVoice() {
+      try {
+        var vs = window.speechSynthesis.getVoices() || [];
+        for (var i = 0; i < vs.length; i++) { if (/^ar/i.test(vs[i].lang || '')) return true; }
+      } catch (e) {}
+      return false;
+    }
+
     function start(rate) {
       st.rate = rate || st.rate;
-      stateEl.textContent = 'بيسمّع…';
+      stateEl.textContent = hasArabicVoice()
+        ? 'بيسمّع…'
+        : 'جهازك مش لاقي صوت عربي. نزّل صوت عربي من إعدادات الجهاز (أو استخدم «اعرض النص»)، ولسه هحاول أشغّل الصوت.';
       var pb = mount.querySelector('#lpause'); if (pb) pb.hidden = false;
       speakAll(sents, function (ok) {
         played = true;
