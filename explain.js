@@ -1,6 +1,10 @@
 /* فهرس الشروح الكاملة — ملف شرح واحد لكل مادة-ترم، بيتحمّل عند الطلب مش مع فتح التطبيق. */
 window.EXPLAIN = window.EXPLAIN || {};
 window.EXPLAIN_FILES = {
+  'g2|t1|en': {
+    file: 'explain-g2-en-t1.js',
+    ids: ['en1', 'en2', 'en3', 'en4', 'en5', 'en6', 'en7', 'en8', 'en9', 'en10', 'en11', 'en12']
+  },
   'g2|t1|ar': {
     file: 'explain-g2-ar-t1.js',
     ids: ['ar1', 'ar2', 'ar3', 'ar4', 'ar5', 'ar6', 'ar7', 'ar8', 'ar9', 'ar10', 'ar11', 'ar12', 'ar13',
