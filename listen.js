@@ -17,20 +17,38 @@
     try { if (st.audio) { st.audio.pause(); st.audio.currentTime = 0; } } catch (e) {}
   }
 
-  /* الملفات بتتحفظ في الريبو كنص base64 (audio/<key>.b64) وبنحوّلها لبلوب mp3 هنا */
+  /* الصوت محفوظ في الريبو كنص base64 مقسّم أجزاء: audio/<key>.b64.1 و2 و3...
+     (حد المحرر ٢٥٦ كيلو للجزء الواحد) — بنجيب الأجزاء لحد ما واحد يرجع 404 ونوصّلهم. */
+  function toBlobUrl(b64) {
+    var raw = atob(String(b64).replace(/\s+/g, ''));
+    var u = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i);
+    return URL.createObjectURL(new Blob([u], { type: 'audio/mpeg' }));
+  }
+
   function loadAudio(key, cb) {
-    try {
-      fetch('audio/' + key + '.b64', { cache: 'force-cache' }).then(function (r) {
-        if (!r.ok) throw new Error('no-file');
+    var parts = [], idx = 1, guard = 0;
+    function finish() {
+      if (!parts.length) { cb(null); return; }
+      try { cb(toBlobUrl(parts.join(''))); } catch (e) { cb(null); }
+    }
+    function nextPart() {
+      guard++;
+      if (guard > 12) { finish(); return; }
+      fetch('audio/' + key + '.b64.' + idx, { cache: 'force-cache' }).then(function (r) {
+        if (!r.ok) throw new Error('end');
         return r.text();
       }).then(function (t) {
-        var raw = atob(String(t).replace(/\s+/g, ''));
-        var u = new Uint8Array(raw.length);
-        for (var i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i);
-        var blob = new Blob([u], { type: 'audio/mpeg' });
-        cb(URL.createObjectURL(blob));
-      }).catch(function () { cb(null); });
-    } catch (e) { cb(null); }
+        parts.push(t); idx++; nextPart();
+      }).catch(function () { finish(); });
+    }
+    /* لو فيه ملف واحد كامل (أقل من حد المحرر) بنستخدمه */
+    fetch('audio/' + key + '.b64', { cache: 'force-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('no-single');
+      return r.text();
+    }).then(function (t) {
+      try { cb(toBlobUrl(t)); } catch (e) { nextPart(); }
+    }).catch(function () { nextPart(); });
   }
 
   function hasArabicVoice() {
