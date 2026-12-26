@@ -17,5 +17,9 @@ window.EXPLAIN_FILES = {
   'g3|t1|sc': {
     file: 'explain-g3-sc-t1.js',
     ids: ['sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'sc6', 'sc7', 'sc8', 'sc9']
+  },
+  'g3|t1|ma': {
+    file: 'explain-g3-ma-t1.js',
+    ids: ['ma1', 'ma2', 'ma3', 'ma4', 'ma5', 'ma6', 'ma7', 'ma8', 'ma9', 'ma10', 'ma11']
   }
 };
