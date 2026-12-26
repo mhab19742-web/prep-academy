@@ -1,6 +1,10 @@
 /* فهرس الشروح الكاملة — ملف شرح واحد لكل مادة-ترم، بيتحمّل عند الطلب مش مع فتح التطبيق. */
 window.EXPLAIN = window.EXPLAIN || {};
 window.EXPLAIN_FILES = {
+  'g2|t1|sc': {
+    file: 'explain-g2-sc-t1.js',
+    ids: ['sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'sc6', 'sc7', 'sc8', 'sc9', 'sc10', 'sc11']
+  },
   'g2|t1|st': {
     file: 'explain-g2-st-t1.js',
     ids: ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7', 'st8', 'st9', 'st10', 'st11']
