@@ -53,7 +53,8 @@
             out.push({ id: gg + '|' + ss + '|' + l.id + '|k' + i, type: 'key',
               front: h.front, back: h.back, ctx: l.title, g: gg, s: ss, lesson: l.id });
           });
-          (l.quiz || []).forEach(function (q, i) {
+          var quizList = (window.QBANK && window.QBANK.extend) ? (function () { try { return window.QBANK.extend(gg, ss, l, 't1'); } catch (e) { return l.quiz || []; } })() : (l.quiz || []);
+          quizList.forEach(function (q, i) {
             if (!q || !q.o || !q.o.length) return;
             var ans = q.o[q.a];
             if (!ans) return;
