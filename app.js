@@ -361,7 +361,8 @@
       return uh + '<a class="card' + (isDone ? ' done' : '') + '" href="#/' + g + T() + '/' + s + '/' + l.id + '"><div class="row">' +
         '<div class="lesson-num">' + (i + 1) + '</div>' +
         '<div><h3 style="font-size:16.5px">' + esc(l.title) + '</h3>' +
-        '<div class="meta">' + (l.quiz ? l.quiz.length : 0) + ' أسئلة كويز' + (isDone ? ' · ✅ تمت' : '') + '</div></div>' +
+        '<div class="meta">' + (l.quiz ? l.quiz.length : 0) + ' أسئلة كويز' + (isDone ? ' · ✅ تمت' : '') +
+        (window.EXPLAIN && window.EXPLAIN[g + '|' + (CUR_TERM === 't2' ? 't2' : 't1') + '|' + s + '|' + l.id] ? ' · 📖 شرح كامل' : '') + '</div></div>' +
         '<span class="chev">‹</span></div></a>';
     }).join('');
     var examCard = '';
@@ -553,6 +554,104 @@
     return h;
   }
 
+  /* ===== صفحة الشرح الكامل للدرس ===== */
+  function renderExplain(g, term, s, id) {
+    var key = g + '|' + term + '|' + s + '|' + id;
+    var X = (window.EXPLAIN || {})[key] || null;
+    var sb = subj(g, s);
+    var l = null;
+    if (sb) { (sb.lessons || []).forEach(function (x) { if (x.id === id) l = x; }); }
+    var ttl = X ? X.title : (l ? l.title : 'الشرح الكامل');
+    var backHref = '#/' + g + '/' + term + '/' + s + '/' + id;
+    if (!X) {
+      app.innerHTML = header('الشرح الكامل', ttl, backHref) +
+        '<div class="wrap"><h1 class="page">الشرح الكامل</h1>' +
+        '<div class="empty">الشرح الكامل للدرس ده لسه بيتجهز. النسخة الأولى نزلت على درس تالتة إعدادي · اللغة العربية · الترم الأول.</div></div>';
+      return;
+    }
+    var out = header('الشرح الكامل', ttl, backHref) + '<div class="wrap xbody">' +
+      '<span class="pill">' + esc(sb ? sb.name : 'اللغة العربية') + ' · ' + esc(GRADE_TITLES[g] || '') + ' · ' + esc(termLabel(term)) + '</span>' +
+      '<h1 class="page">' + esc(X.title) + '</h1>' +
+      '<p class="sub">' + esc(X.meta || '') + '</p>';
+    if (X.sections && X.sections.length) {
+      out += '<div class="xtoc">' + X.sections.map(function (sec, i) {
+        return '<a href="#xs' + i + '" data-xjump="xs' + i + '">' + esc(sec.h) + '</a>';
+      }).join('') + '</div>';
+    }
+    out += '<div class="xintro">' + (X.intro || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+    (X.sections || []).forEach(function (sec, i) {
+      out += '<section class="xsec" id="xs' + i + '"><h2>' + esc(sec.h) + '</h2>' +
+        (sec.ps || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</section>';
+    });
+    if (X.terms && X.terms.length) {
+      out += '<section class="xsec"><h2>مصطلحات الدرس</h2><div class="xterms">' + X.terms.map(function (t) {
+        return '<div class="xterm"><b>' + esc(t.t) + ':</b> ' + esc(t.d) + '</div>';
+      }).join('') + '</div></section>';
+    }
+    if (X.examples && X.examples.length) {
+      out += '<section class="xsec"><h2>أمثلة مشروحة</h2>' + X.examples.map(function (ex) {
+        return '<div class="xex"><h3>' + esc(ex.h) + '</h3>' +
+          (ex.ps || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+          (ex.steps && ex.steps.length ? '<ol class="xsteps">' + ex.steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' : '') +
+          (ex.note ? '<div class="xnote">' + esc(ex.note) + '</div>' : '') + '</div>';
+      }).join('') + '</section>';
+    }
+    if (X.mistakes && X.mistakes.length) {
+      out += '<section class="xsec"><h2>أخطاء شائعة</h2><ul class="xmis">' + X.mistakes.map(function (m) {
+        return '<li>' + esc(m) + '</li>';
+      }).join('') + '</ul></section>';
+    }
+    if (X.summary && X.summary.length) {
+      out += '<section class="xsec"><h2>خلاصة الدرس</h2><ul class="xsum">' + X.summary.map(function (m) {
+        return '<li>' + esc(m) + '</li>';
+      }).join('') + '</ul></section>';
+    }
+    if (X.practice && X.practice.length) {
+      out += '<section class="xsec" id="xprac"><h2>تدريب قصير</h2>' + X.practice.map(function (q, qi) {
+        return '<div class="xq" data-q="' + qi + '"><div class="qt">' + (qi + 1) + ') ' + esc(q.q) + '</div>' +
+          q.o.map(function (o, oi) {
+            return '<button class="opt" data-xq="' + qi + '" data-xo="' + oi + '">' + esc(o) + '</button>';
+          }).join('') +
+          '<div class="why" hidden></div></div>';
+      }).join('') + '<div class="xscore" hidden></div></section>';
+    }
+    out += '<a class="btn" href="' + backHref + '">→ ارجع لصفحة الدرس والكويز</a>' +
+      '<div class="note">الشرح الكامل ده نسخة أولى على درس واحد بأسلوب الكتاب المدرسي. لو الأسلوب عجبك، ينزل على باقي الدروس.</div></div>';
+    app.innerHTML = out;
+    Array.prototype.forEach.call(app.querySelectorAll('[data-xjump]'), function (a) {
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var el = document.getElementById(a.getAttribute('data-xjump'));
+        if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+    var xans = {}, xtotal = X.practice ? X.practice.length : 0;
+    Array.prototype.forEach.call(app.querySelectorAll('.opt[data-xq]'), function (btn) {
+      btn.addEventListener('click', function () {
+        var qi = +btn.dataset.xq, oi = +btn.dataset.xo, q = X.practice[qi];
+        if (!q || xans[qi] !== undefined) return;
+        xans[qi] = (oi === q.a);
+        var box = app.querySelector('.xq[data-q="' + qi + '"]');
+        Array.prototype.forEach.call(box.querySelectorAll('.opt'), function (b) {
+          b.disabled = true;
+          if (+b.dataset.xo === q.a) b.classList.add('correct');
+          else if (+b.dataset.xo === oi) b.classList.add('wrong');
+        });
+        var why = box.querySelector('.why');
+        why.hidden = false;
+        why.innerHTML = '<b>' + (xans[qi] ? 'إجابة صح ✅' : 'إجابة غلط ❌') + '</b> ' + esc(q.why || '');
+        if (Object.keys(xans).length === xtotal) {
+          var right = Object.keys(xans).filter(function (k) { return xans[k]; }).length;
+          var sc = app.querySelector('.xscore');
+          if (sc) {
+            sc.hidden = false;
+            sc.textContent = 'نتيجتك في التدريب: ' + right + ' من ' + xtotal + (right === xtotal ? ' — ممتاز! 🎉' : ' — راجع الشرح فوق وجرّب تاني.');
+          }
+        }
+      });
+    });
+  }
+
   function renderLesson(g, s, id) {
     var sb = subj(g, s); var l = null;
     if (sb) sb.lessons.forEach(function (x) { if (x.id === id) l = x; });
@@ -565,6 +664,8 @@
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
       '<div class="ltools">' +
+      (window.EXPLAIN && window.EXPLAIN[g + '|' + CUR_TERM + '|' + s + '|' + l.id]
+        ? '<a class="ltool xfull" href="#/x/' + g + '/' + CUR_TERM + '/' + s + '/' + l.id + '">📖 الشرح الكامل</a>' : '') +
       '<button class="ltool" id="readbtn">🔊 اسمع الدرس</button>' +
       '<button class="ltool ghost2" id="pausebtn" hidden>⏸ وقف مؤقت</button>' +
       '<a class="ltool ghost2" href="' + ytHref + '" target="_blank" rel="noopener">🎬 شوف شرح بالفيديو</a>' +
@@ -686,7 +787,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v127';
+  var VERSION = 'v128';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1414,6 +1515,14 @@
       var qq = '';
       try { qq = decodeURIComponent(p.slice(1).join('/') || ''); } catch (e) { qq = ''; }
       window.SEARCH.render(app, header, qq); decorate(); return;
+    }
+    if (p[0] === 'x' && GRADE_TITLES[p[1]] && p[3] && p[4]) {
+      var xt = (p[2] === 't2') ? 't2' : 't1';
+      CUR_TERM = xt;
+      renderExplain(p[1], xt, p[3], p[4]);
+      decorate();
+      if (window.REMIND) { try { window.REMIND.check(); } catch (e) {} }
+      return;
     }
     var g = null, term = 't1', rest = [];
     if (p[0] === 'g1' || p[0] === 'g2' || p[0] === 'g3') setMyGrade(p[0]);
