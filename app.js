@@ -1188,9 +1188,10 @@
       '<div class="rsub">' + (examState.prevBest
         ? 'أحسن نتيجة ليك قبل كده في نفس الورقة: <b>' + esc(String(Math.round(examState.prevBest.score))) + ' من ' + esc(String(Math.round(examState.prevBest.total))) + '</b>'
         : 'أول مرة تحل الورقة دي — دي نتيجتك الأولى فيها.') + '</div>' +
-      '<div class="rnote">الأسئلة المقالية بتتصحح بمقارنة إجابتك بالإجابة النموذجية في المراجعة تحت.</div>' +
+      '<div class="rnote">الأسئلة المقالية: تقدر تطلب تصحيح تلقائي <b>تقديري</b> (مش درجة رسمية)، والإجابة النموذجية موجودة تحت دايمًا للمقارنة.</div>' +
       '<div class="rbtns"><button class="mode on" id="again">حل تاني</button>' +
-      '<button class="mode" id="totrain">رجّع لوضع التدريب</button></div></div>';
+      '<button class="mode" id="totrain">رجّع لوضع التدريب</button>' +
+      '<button class="mode" id="aigrade">🤖 صحّح إجاباتي المقالية</button></div></div>';
 
     body += '<h2 class="sec">📋 مراجعة الورقة</h2>';
     p.sections.forEach(function (sec, si) {
@@ -1211,6 +1212,7 @@
           var t = (examState.texts[k] || '').trim();
           body += '<div class="ansline"><b>إجابتك:</b> ' + (t ? esc(t) : 'مش جاوبت') + '</div>';
           body += '<div class="ansline"><b>الإجابة النموذجية:</b></div><div class="answer shown">' + blk(it.ans, s) + '</div>';
+          body += '<div class="aigrade" data-k="' + k + '"></div>';
         }
         body += '</div>';
       });
@@ -1224,6 +1226,60 @@
     if (rs) rs.onclick = function () { startAttempt(g, s, p.id); };
     var tt = app.querySelector('#totrain');
     if (tt) tt.onclick = function () { paperView = 'train'; examState.submitted = false; renderPaper(g, s, p.id); };
+    wireEssayAI(g, s, p);
+  }
+
+  /* ====== تصحيح الأسئلة المقالية بالمساعد (تقديري، وبيرجع للإجابة النموذجية لو الخدمة مش متاحة) ====== */
+  function plainText(x, sb) {
+    var d = document.createElement('div');
+    d.innerHTML = txt(x, sb) || '';
+    return String(d.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function wireEssayAI(g, s, p) {
+    var btn = app.querySelector('#aigrade');
+    if (!btn) return;
+    var items = [], map = {};
+    p.sections.forEach(function (sec, si) {
+      sec.items.forEach(function (it, ii) {
+        if (it.o) return;
+        var k = si + '-' + ii;
+        var a = String((examState.texts || {})[k] || '').trim();
+        if (!a) return;
+        map[items.length] = k;
+        items.push({
+          q: plainText(it.q, s), model: plainText(it.ans, s),
+          answer: a.slice(0, 1200), max: it.m || 5,
+        });
+      });
+    });
+    if (!items.length) { btn.hidden = true; return; }
+    var u = String(window.JOKER_PROXY || '').replace(/\/+$/, '');
+    function fail(msg) {
+      btn.disabled = true;
+      btn.textContent = msg || 'التصحيح التلقائي مش متاح دلوقتي — قارن بإجابتك النموذجية تحت';
+    }
+    btn.onclick = function () {
+      btn.disabled = true;
+      btn.textContent = 'بنصحّح… (ثواني)';
+      if (!u) { fail(); return; }
+      fetch(u + '/grade', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-joker-client': 'prep-academy-2026' },
+        body: JSON.stringify({ items: items.slice(0, 3), grade: g, subject: s }),
+      }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !Array.isArray(d.results) || !d.results.length) throw new Error('no');
+        d.results.forEach(function (res) {
+          var k = map[res.i];
+          var box = k && app.querySelector('.aigrade[data-k="' + k + '"]');
+          if (!box) return;
+          var max = res.max || (items[res.i] ? items[res.i].max : 5);
+          var sc = Math.max(0, Math.min(max, Number(res.score) || 0));
+          box.innerHTML = '<div class="aig"><div class="aigh">تقييم تلقائي تقديري: <b>' + arDigits(String(sc)) + ' من ' + arDigits(String(max)) + '</b></div>' +
+            '<div class="aigf">' + esc(res.feedback || '') + '</div></div>';
+        });
+        btn.textContent = '✅ اتصحّح — التقييم تقديري';
+      }).catch(function () { fail(); });
+    };
   }
 
   function renderExam(g, s) {
