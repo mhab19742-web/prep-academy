@@ -57,7 +57,7 @@
 
   /* ===== شاشة اختيار التحدي ===== */
   function renderPicker(mount) {
-    var g = 'g2', s = 'ar', t = 't1';
+    var g = (window.MYGRADE ? window.MYGRADE.get() : 'g2'), s = 'ar', t = 't1';
     function avail(g2, s2, t2) { var sb = subj(g2, s2, t2); return sb && pool(g2, s2, t2).length >= QN; }
     function subjectsOf(g2, t2) { return Object.keys(SUBJ).filter(function (k) { return avail(g2, k, t2); }); }
 
