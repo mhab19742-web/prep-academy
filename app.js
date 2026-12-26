@@ -1402,7 +1402,9 @@
       });
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
         try { reg.update(); } catch (e) {}
-        if (reg.waiting && navigator.serviceWorker.controller) showUpdateBar();
+        if (reg.waiting && navigator.serviceWorker.controller) {
+          servedVersion(function (v) { if (v && v !== VERSION) showUpdateBar(); });
+        }
         reg.addEventListener('updatefound', function () {
           var w = reg.installing;
           if (!w) return;
