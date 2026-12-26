@@ -1258,27 +1258,42 @@
       btn.disabled = true;
       btn.textContent = msg || 'التصحيح التلقائي مش متاح دلوقتي — قارن بإجابتك النموذجية تحت';
     }
+    var MAX_ITEMS = 9;
+    var todo = items.slice(0, MAX_ITEMS);
     btn.onclick = function () {
       btn.disabled = true;
-      btn.textContent = 'بنصحّح… (ثواني)';
       if (!u) { fail(); return; }
-      fetch(u + '/grade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-joker-client': 'prep-academy-2026' },
-        body: JSON.stringify({ items: items.slice(0, 3), grade: g, subject: s }),
-      }).then(function (r) { return r.json(); }).then(function (d) {
-        if (!d || !Array.isArray(d.results) || !d.results.length) throw new Error('no');
-        d.results.forEach(function (res) {
-          var k = map[res.i];
-          var box = k && app.querySelector('.aigrade[data-k="' + k + '"]');
-          if (!box) return;
-          var max = res.max || (items[res.i] ? items[res.i].max : 5);
-          var sc = Math.max(0, Math.min(max, Number(res.score) || 0));
-          box.innerHTML = '<div class="aig"><div class="aigh">تقييم تلقائي تقديري: <b>' + arDigits(String(sc)) + ' من ' + arDigits(String(max)) + '</b></div>' +
-            '<div class="aigf">' + esc(res.feedback || '') + '</div></div>';
+      var chunks = [];
+      for (var i = 0; i < todo.length; i += 3) chunks.push(todo.slice(i, i + 3));
+      var ci = 0;
+      function step() {
+        if (ci >= chunks.length) { btn.textContent = '✅ اتصحّح — التقييم تقديري'; return; }
+        var part = chunks[ci];
+        btn.textContent = 'بنصحّح… (' + (ci + 1) + '/' + chunks.length + ')';
+        var base = ci * 3;
+        fetch(u + '/grade', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-joker-client': 'prep-academy-2026' },
+          body: JSON.stringify({ items: part, grade: g, subject: s }),
+        }).then(function (r) { return r.json(); }).then(function (d) {
+          if (!d || !Array.isArray(d.results) || !d.results.length) throw new Error('no');
+          d.results.forEach(function (res) {
+            var k = map[base + res.i];
+            var box = k && app.querySelector('.aigrade[data-k="' + k + '"]');
+            if (!box) return;
+            var max = res.max || 5;
+            var sc = Math.max(0, Math.min(max, Number(res.score) || 0));
+            box.innerHTML = '<div class="aig"><div class="aigh">تقييم تلقائي تقديري: <b>' + arDigits(String(sc)) + ' من ' + arDigits(String(max)) + '</b></div>' +
+              '<div class="aigf">' + esc(res.feedback || '') + '</div></div>';
+          });
+          ci++;
+          step();
+        }).catch(function () {
+          if (ci === 0) { fail(); return; }
+          btn.textContent = 'اتصحّح جزء — الباقي قارن بيه بالإجابة النموذجية';
         });
-        btn.textContent = '✅ اتصحّح — التقييم تقديري';
-      }).catch(function () { fail(); });
+      }
+      step();
     };
   }
 
