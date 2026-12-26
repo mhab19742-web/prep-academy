@@ -29,5 +29,9 @@ window.EXPLAIN_FILES = {
   'g3|t2|en': {
     file: 'explain-g3-en-t2.js',
     ids: ['t2en1', 't2en2', 't2en3', 't2en4', 't2en5', 't2en6', 't2en7', 't2en8', 't2en9', 't2en10', 't2en11', 't2en12']
+  },
+  'g3|t2|st': {
+    file: 'explain-g3-st-t2.js',
+    ids: ['t2st1', 't2st2', 't2st3', 't2st4', 't2st5', 't2st6', 't2st7', 't2st8', 't2st9', 't2st10', 't2st11', 't2st12', 't2st13']
   }
 };
