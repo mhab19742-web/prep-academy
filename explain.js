@@ -3,7 +3,7 @@ window.EXPLAIN = window.EXPLAIN || {};
 window.EXPLAIN_FILES = {
   'g2|t1|ma': {
     file: 'explain-g2-ma-t1.js',
-    ids: ['ma1', 'ma2', 'ma3', 'ma4', 'ma5']
+    ids: ['ma1', 'ma2', 'ma3', 'ma4', 'ma5', 'ma6', 'ma7', 'ma8', 'ma9', 'ma10']
   },
   'g2|t1|sc': {
     file: 'explain-g2-sc-t1.js',
