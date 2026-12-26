@@ -465,12 +465,52 @@
     };
   }
 
+  /* خلط الاختيارات: الإجابة بتفضل مربوطة بنصها مش برقمها.
+     الترتيب ثابت لكل سؤال (مبني على نص السؤال)، ومستقل عن ترتيب الملف الأصلي. */
+  function qHash(str) {
+    var h = 2166136261, t = String(str || '');
+    for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return h >>> 0;
+  }
+  function shuffleQuestion(q) {
+    if (!q || !q.o || q.o.length < 2 || typeof q.a !== 'number') return q;
+    var correct = q.o[q.a];
+    if (correct === undefined) return q;
+    var base = q.o.slice().sort(function (x, y) {
+      var hx = qHash(x), hy = qHash(y);
+      return hx === hy ? 0 : (hx < hy ? -1 : 1);
+    });
+    var seed = qHash(String(q.q || '') + '|' + q.o.length) || 1;
+    var r = (function (x) { return function () { x = (x * 1103515245 + 12345) & 0x7fffffff; return x / 0x7fffffff; }; })(seed);
+    for (var i = base.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = base[i]; base[i] = base[j]; base[j] = t; }
+    var ni = base.indexOf(correct);
+    if (ni < 0) return q;
+    var out = {};
+    for (var k in q) if (q.hasOwnProperty(k)) out[k] = q[k];
+    out.o = base; out.a = ni;
+    return out;
+  }
+  function shufflePaper(p) {
+    if (!p || !p.sections) return p;
+    var out = {};
+    for (var k in p) if (p.hasOwnProperty(k)) out[k] = p[k];
+    out.sections = p.sections.map(function (sec) {
+      var s2 = {};
+      for (var k2 in sec) if (sec.hasOwnProperty(k2)) s2[k2] = sec[k2];
+      s2.items = (sec.items || []).map(shuffleQuestion);
+      return s2;
+    });
+    return out;
+  }
+  window.__shuffleQ = shuffleQuestion;
+
   function renderLesson(g, s, id) {
     var sb = subj(g, s); var l = null;
     if (sb) sb.lessons.forEach(function (x) { if (x.id === id) l = x; });
     if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + T() + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
     if (window.ADMIN && window.ADMIN.apply) { try { l = window.ADMIN.apply(g, s, l); } catch (e) {} }
     if (window.QBANK && window.QBANK.extend) { try { l = Object.assign({}, l, { quiz: window.QBANK.extend(g, s, l, CUR_TERM) }); } catch (e) {} }
+    try { l = Object.assign({}, l, { quiz: (l.quiz || []).map(shuffleQuestion) }); } catch (e) {}
     var ytQuery = l.title + ' ' + gradeWord(g) + ' إعدادي ' + SUBJ_TITLES[s];
     var ytHref = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytQuery);
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</span>' +
@@ -567,7 +607,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v112';
+  var VERSION = 'v113';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -761,6 +801,7 @@
     }
     else if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
     if (p && window.ADMIN && window.ADMIN.applyPaper) { try { p = window.ADMIN.applyPaper(g, s, p); } catch (e) {} }
+    if (p) { try { p = shufflePaper(p); } catch (e) {} }
     var backHref = (s === 'full') ? '#/' + g + T() : (s === 'drill') ? '#/me' : '#/' + g + T() + '/' + s + '/exam';
     if (!p) { app.innerHTML = header('امتحان', '', backHref) + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
     clearExamTimer();
