@@ -140,7 +140,7 @@
       '<input id="rp-name" value="' + esc(name) + '" placeholder="اكتب الاسم (اختياري)" style="flex:1;min-width:200px;background:#141417;color:#f4f4f5;border:1px solid #2a2a30;border-radius:10px;padding:10px;font-family:inherit"></label>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">' +
       '<button class="btn" id="rp-copy" style="width:auto;padding:10px 18px">📋 انسخ التقرير كنص</button>' +
-      '<button class="ltool" id="rp-print">🖨 اطبع / احفظ PDF</button>' +
+      '<button class="ltool" id="rp-print">اطبع / احفظ PDF</button>' +
       '<a class="ltool" href="#/drill">🎯 درّبني على الغلطات</a></div>' +
       '<div class="note" id="rp-note" hidden></div></div>' + scopeBar;
 
