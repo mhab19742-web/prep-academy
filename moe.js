@@ -4,6 +4,12 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
   var MODELS = [
+    { id: 'g1-m1', g: 'g1', n: 1, lang: 'ar', pages: 3 },
+    { id: 'g1-m2', g: 'g1', n: 2, lang: 'ar', pages: 3 },
+    { id: 'g1-m3', g: 'g1', n: 3, lang: 'ar', pages: 3 },
+    { id: 'g1-en-m1', g: 'g1', n: 1, lang: 'en', pages: 1 },
+    { id: 'g1-en-m2', g: 'g1', n: 2, lang: 'en', pages: 1 },
+    { id: 'g1-en-m3', g: 'g1', n: 3, lang: 'en', pages: 1 },
     { id: 'g2-m1', g: 'g2', n: 1, lang: 'ar', pages: 3 },
     { id: 'g2-m2', g: 'g2', n: 2, lang: 'ar', pages: 3 },
     { id: 'g2-m3', g: 'g2', n: 3, lang: 'ar', pages: 3 },
