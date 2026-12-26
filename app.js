@@ -362,7 +362,7 @@
         '<div class="lesson-num">' + (i + 1) + '</div>' +
         '<div><h3 style="font-size:16.5px">' + esc(l.title) + '</h3>' +
         '<div class="meta">' + (l.quiz ? l.quiz.length : 0) + ' أسئلة كويز' + (isDone ? ' · ✅ تمت' : '') +
-        (window.EXPLAIN && window.EXPLAIN[g + '|' + (CUR_TERM === 't2' ? 't2' : 't1') + '|' + s + '|' + l.id] ? ' · 📖 شرح كامل' : '') + '</div></div>' +
+        (hasExplain(g, (CUR_TERM === 't2' ? 't2' : 't1'), s, l.id) ? ' · 📖 شرح كامل' : '') + '</div></div>' +
         '<span class="chev">‹</span></div></a>';
     }).join('');
     var examCard = '';
@@ -554,6 +554,38 @@
     return h;
   }
 
+  /* ===== الشرح الكامل: ملف شرح لكل مادة-ترم، بيتحمّل عند الطلب ===== */
+  function explainInfo(g, term, s) {
+    var m = window.EXPLAIN_FILES || {};
+    return m[g + '|' + term + '|' + s] || null;
+  }
+  function hasExplain(g, term, s, id) {
+    var info = explainInfo(g, term, s);
+    if (!info) return false;
+    if (info.ids && info.ids.indexOf(id) >= 0) return true;
+    return !!(window.EXPLAIN && window.EXPLAIN[g + '|' + term + '|' + s + '|' + id]);
+  }
+  var xloadState = {};
+  function loadExplainFile(file, cb) {
+    var st = xloadState[file];
+    if (st === 'done') { cb(true); return; }
+    if (st === 'failed') { xloadState[file] = null; }
+    if (xloadState[file] && xloadState[file].push) { xloadState[file].push(cb); return; }
+    var q = xloadState[file] = [cb];
+    var sc = document.createElement('script');
+    sc.src = file + '?v=' + VERSION;
+    sc.async = true;
+    sc.onload = function () {
+      xloadState[file] = 'done';
+      q.splice(0).forEach(function (f) { try { f(true); } catch (e) {} });
+    };
+    sc.onerror = function () {
+      xloadState[file] = 'failed';
+      q.splice(0).forEach(function (f) { try { f(false); } catch (e) {} });
+    };
+    document.head.appendChild(sc);
+  }
+
   /* ===== صفحة الشرح الكامل للدرس ===== */
   function renderExplain(g, term, s, id) {
     var key = g + '|' + term + '|' + s + '|' + id;
@@ -564,9 +596,22 @@
     var ttl = X ? X.title : (l ? l.title : 'الشرح الكامل');
     var backHref = '#/' + g + '/' + term + '/' + s + '/' + id;
     if (!X) {
+      var info = explainInfo(g, term, s);
+      if (info && info.file) {
+        app.innerHTML = header('الشرح الكامل', ttl, backHref) +
+          '<div class="wrap"><h1 class="page">الشرح الكامل</h1>' +
+          '<div class="empty">بنحمّل الشرح الكامل… لحظة واحدة.</div></div>';
+        loadExplainFile(info.file, function (ok) {
+          if (ok) { renderExplain(g, term, s, id); return; }
+          app.innerHTML = header('الشرح الكامل', ttl, backHref) +
+            '<div class="wrap"><h1 class="page">الشرح الكامل</h1>' +
+            '<div class="empty">مش قادر أحمّل الشرح دلوقتي. اتأكد من الإنترنت وجرّب تاني — وبعد أول فتح بيشتغل أوفلاين.</div></div>';
+        });
+        return;
+      }
       app.innerHTML = header('الشرح الكامل', ttl, backHref) +
         '<div class="wrap"><h1 class="page">الشرح الكامل</h1>' +
-        '<div class="empty">الشرح الكامل للدرس ده لسه بيتجهز. النسخة الأولى نزلت على درس تالتة إعدادي · اللغة العربية · الترم الأول.</div></div>';
+        '<div class="empty">الشرح الكامل للدرس ده لسه بيتجهز.</div></div>';
       return;
     }
     var out = header('الشرح الكامل', ttl, backHref) + '<div class="wrap xbody">' +
@@ -578,39 +623,39 @@
         return '<a href="#xs' + i + '" data-xjump="xs' + i + '">' + esc(sec.h) + '</a>';
       }).join('') + '</div>';
     }
-    out += '<div class="xintro">' + (X.intro || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+    out += '<div class="xintro">' + (X.intro || []).map(function (p) { return para(p, s); }).join('') + '</div>';
     (X.sections || []).forEach(function (sec, i) {
       out += '<section class="xsec" id="xs' + i + '"><h2>' + esc(sec.h) + '</h2>' +
-        (sec.ps || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</section>';
+        (sec.ps || []).map(function (p) { return para(p, s); }).join('') + '</section>';
     });
     if (X.terms && X.terms.length) {
       out += '<section class="xsec"><h2>مصطلحات الدرس</h2><div class="xterms">' + X.terms.map(function (t) {
-        return '<div class="xterm"><b>' + esc(t.t) + ':</b> ' + esc(t.d) + '</div>';
+        return '<div class="xterm"><b>' + txt(t.t, s) + ':</b> ' + txt(t.d, s) + '</div>';
       }).join('') + '</div></section>';
     }
     if (X.examples && X.examples.length) {
       out += '<section class="xsec"><h2>أمثلة مشروحة</h2>' + X.examples.map(function (ex) {
         return '<div class="xex"><h3>' + esc(ex.h) + '</h3>' +
-          (ex.ps || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
-          (ex.steps && ex.steps.length ? '<ol class="xsteps">' + ex.steps.map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('') + '</ol>' : '') +
-          (ex.note ? '<div class="xnote">' + esc(ex.note) + '</div>' : '') + '</div>';
+          (ex.ps || []).map(function (p) { return para(p, s); }).join('') +
+          (ex.steps && ex.steps.length ? '<ol class="xsteps">' + ex.steps.map(function (st) { return '<li>' + txt(st, s) + '</li>'; }).join('') + '</ol>' : '') +
+          (ex.note ? '<div class="xnote">' + txt(ex.note, s) + '</div>' : '') + '</div>';
       }).join('') + '</section>';
     }
     if (X.mistakes && X.mistakes.length) {
       out += '<section class="xsec"><h2>أخطاء شائعة</h2><ul class="xmis">' + X.mistakes.map(function (m) {
-        return '<li>' + esc(m) + '</li>';
+        return '<li>' + txt(m, s) + '</li>';
       }).join('') + '</ul></section>';
     }
     if (X.summary && X.summary.length) {
       out += '<section class="xsec"><h2>خلاصة الدرس</h2><ul class="xsum">' + X.summary.map(function (m) {
-        return '<li>' + esc(m) + '</li>';
+        return '<li>' + txt(m, s) + '</li>';
       }).join('') + '</ul></section>';
     }
     if (X.practice && X.practice.length) {
       out += '<section class="xsec" id="xprac"><h2>تدريب قصير</h2>' + X.practice.map(function (q, qi) {
-        return '<div class="xq" data-q="' + qi + '"><div class="qt">' + (qi + 1) + ') ' + esc(q.q) + '</div>' +
+        return '<div class="xq" data-q="' + qi + '"><div class="qt">' + (qi + 1) + ') ' + txt(q.q, s) + '</div>' +
           q.o.map(function (o, oi) {
-            return '<button class="opt" data-xq="' + qi + '" data-xo="' + oi + '">' + esc(o) + '</button>';
+            return '<button class="opt" data-xq="' + qi + '" data-xo="' + oi + '">' + txt(o, s) + '</button>';
           }).join('') +
           '<div class="why" hidden></div></div>';
       }).join('') + '<div class="xscore" hidden></div></section>';
@@ -639,7 +684,7 @@
         });
         var why = box.querySelector('.why');
         why.hidden = false;
-        why.innerHTML = '<b>' + (xans[qi] ? 'إجابة صح ✅' : 'إجابة غلط ❌') + '</b> ' + esc(q.why || '');
+        why.innerHTML = '<b>' + (xans[qi] ? 'إجابة صح ✅' : 'إجابة غلط ❌') + '</b> ' + txt(q.why || '', s);
         if (Object.keys(xans).length === xtotal) {
           var right = Object.keys(xans).filter(function (k) { return xans[k]; }).length;
           var sc = app.querySelector('.xscore');
@@ -664,7 +709,7 @@
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</span>' +
       '<h1 class="page">' + esc(l.title) + '</h1>' +
       '<div class="ltools">' +
-      (window.EXPLAIN && window.EXPLAIN[g + '|' + CUR_TERM + '|' + s + '|' + l.id]
+      (hasExplain(g, CUR_TERM, s, l.id)
         ? '<a class="ltool xfull" href="#/x/' + g + '/' + CUR_TERM + '/' + s + '/' + l.id + '">📖 الشرح الكامل</a>' : '') +
       '<button class="ltool" id="readbtn">🔊 اسمع الدرس</button>' +
       '<button class="ltool ghost2" id="pausebtn" hidden>⏸ وقف مؤقت</button>' +
@@ -787,7 +832,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v129';
+  var VERSION = 'v130';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
