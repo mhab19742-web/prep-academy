@@ -32,10 +32,15 @@
     return { label: 'محتاج دعم', color: '#ef4444' };
   }
 
-  function build() {
+  var lastHeader = null;
+  function myGrade() { try { return (window.MYGRADE && window.MYGRADE.get) ? window.MYGRADE.get() : 'g2'; } catch (e) { return 'g2'; } }
+
+  function build(scope) {
+    var mine = myGrade();
+    var onlyMine = (scope !== 'all');
     var d = load(PKEY, { results: [], days: {} });
     var dm = doneMap();
-    var results = (d.results || []).slice();
+    var results = (d.results || []).slice().filter(function (r) { return !onlyMine || !r.g || r.g === mine; });
     var weak = (window.PROG && window.PROG.weakList) ? window.PROG.weakList() : [];
     var per = {};
     results.forEach(function (r) {
@@ -72,7 +77,8 @@
     graded.forEach(function (r) { sum += Math.round(r.score / r.total * 100); });
     return {
       rows: Object.keys(per).map(function (k) { return per[k]; }).sort(function (a, b) { return (b.avg || 0) - (a.avg || 0); }),
-      overall: graded.length ? Math.round(sum / graded.length) : null,
+      overall: (graded.length && onlyMine) ? Math.round(sum / graded.length) : null,
+      mixed: !onlyMine,
       exams: results.filter(function (r) { return r.kind === 'exam'; }).length,
       quizzes: results.filter(function (r) { return r.kind === 'quiz'; }).length,
       drills: results.filter(function (r) { return r.kind === 'drill'; }).length,
@@ -116,7 +122,16 @@
   function render(mount, headerFn) {
     var name = '';
     try { name = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
-    var rep = build();
+    var scope = mount.getAttribute('data-scope') || 'mine';
+    var rep = build(scope);
+    var mineG = myGrade();
+    var GR = { g1: 'الصف الأول الإعدادي', g2: 'الصف الثاني الإعدادي', g3: 'الصف الثالث الإعدادي' };
+    var scopeBar = '<div class="card" style="margin-bottom:12px"><label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700">الصف' +
+      '<select id="rp-scope" class="essay" style="max-width:260px">' +
+      '<option value="mine"' + (scope !== 'all' ? ' selected' : '') + '>' + GR[mineG] + ' (صفّي)</option>' +
+      '<option value="all"' + (scope === 'all' ? ' selected' : '') + '>كل الصفوف</option></select>' +
+      '<span class="meta">التقرير بيحسب لكل مادة لوحدها — مفيش متوسط بين صفوف مختلفة.</span></label></div>';
+    if (headerFn) lastHeader = headerFn;
     var head = headerFn ? headerFn('تقرير ولي الأمر', 'مستوى الطالب في كل مادة', '#/me') : '';
     var body = '<div class="wrap"><div class="printhead">تقرير ولي الأمر — مهاب الجوكر الاكبر' + (name ? ' · ' + esc(name) : '') + ' · ' + fmtDate(Date.now()) + '</div>' +
       '<h1 class="page">تقرير ولي الأمر</h1>' +
@@ -127,7 +142,7 @@
       '<button class="btn" id="rp-copy" style="width:auto;padding:10px 18px">📋 انسخ التقرير كنص</button>' +
       '<button class="ltool" id="rp-print">🖨 اطبع / احفظ PDF</button>' +
       '<a class="ltool" href="#/drill">🎯 درّبني على الغلطات</a></div>' +
-      '<div class="note" id="rp-note" hidden></div></div>';
+      '<div class="note" id="rp-note" hidden></div></div>' + scopeBar;
 
     if (!rep.rows.length) {
       body += '<div class="empty">لسه مفيش نتايج محفوظة. أول ما يحل امتحان أو كويز، التقرير هيتكوّن لوحده.</div></div>';
@@ -139,7 +154,7 @@
     body += '<div class="grid two">' +
       '<div class="card"><div class="meta">المستوى العام</div>' +
       '<h3 style="font-size:26px;margin:6px 0;color:' + level(rep.overall).color + '">' + (rep.overall === null ? '—' : rep.overall + '%') + '</h3>' +
-      '<div class="meta">' + level(rep.overall).label + ' · ' + rep.exams + ' امتحان · ' + rep.quizzes + ' كويز · ' + rep.drills + ' تدريب</div></div>' +
+      '<div class="meta">' + (rep.mixed ? 'مفيش مستوى عام واحد عبر صفوف مختلفة — شوف كل مادة لوحدها تحت' : (level(rep.overall).label + ' · ' + rep.exams + ' امتحان · ' + rep.quizzes + ' كويز · ' + rep.drills + ' تدريب')) + '</div></div>' +
       '<div class="card"><div class="meta">النشاط</div>' +
       '<h3 style="font-size:26px;margin:6px 0">' + rep.activeDays + ' يوم</h3>' +
       '<div class="meta">في آخر أسبوعين · سلسلة ' + rep.streak + ' يوم · ' + rep.studied + ' درس اتذاكر' + (rep.lastActivity ? ' · آخر نشاط ' + fmtDate(rep.lastActivity) : '') + '</div></div>' +
@@ -163,12 +178,17 @@
   }
 
   function wire(mount) {
+    var sc = mount.querySelector('#rp-scope');
+    if (sc) sc.onchange = function () {
+      mount.setAttribute('data-scope', this.value);
+      render(mount, lastHeader);
+    };
     var n = mount.querySelector('#rp-name');
     if (n) n.onchange = function () { try { localStorage.setItem(NAME_KEY, n.value.trim()); } catch (e) {} };
     var c = mount.querySelector('#rp-copy');
     if (c) c.onclick = function () {
       var nm = (mount.querySelector('#rp-name') || {}).value || '';
-      var txt = asText(nm.trim(), build());
+      var txt = asText(nm.trim(), build(scope));
       var note = mount.querySelector('#rp-note');
       var done = function (ok) {
         if (!note) return;
