@@ -408,6 +408,7 @@ header.top .inner{flex-wrap:wrap}
 }
 
 /* ===== الرياضيات: كسور وجذور وأشكال توضيحية ===== */
+.fr,.sq{direction:ltr;unicode-bidi:isolate}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.15;font-size:.95em}
 .fr .frn{border-bottom:1.5px solid currentColor;padding:0 3px}
 .fr .frd{padding:0 3px}
