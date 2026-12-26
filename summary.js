@@ -59,7 +59,7 @@
         }).join('') + '</div></div>';
     }
     var body = '<div class="wrap">' + chips +
-      '<div class="osum-tools"><button class="ltool printbtn" id="osumprint" type="button">🖨 اطبع الملخص / احفظ PDF</button>' +
+      '<div class="osum-tools"><button class="ltool printbtn" id="osumprint" type="button">اطبع الملخص / احفظ PDF</button>' +
       '<a class="btn ghost" href="' + (isUnit ? ('#/sum/' + g + '/' + (t || 't1') + '/' + s) : ('#/' + g + '/' + (t || 't1') + '/' + s)) + '">' + (isUnit ? 'ملخص المادة كله' : 'رجوع للمادة') + '</a></div>' +
       '<div class="osum">' +
       '<div class="osum-top">الجمهورية العربية المصرية — وزارة التربية والتعليم</div>' +
