@@ -253,6 +253,13 @@
       '<div class="ico">📈</div><div><h3>سجلي</h3>' +
       '<div class="meta">نتايج · متوسط · أحسن نتيجة · سلسلة أيام</div></div>' +
       '<span class="chev">‹</span></div></a></div>' +
+      '<h2 class="sec">📄 نماذج الوزارة</h2>' +
+      '<p class="sub">النماذج الاسترشادية الرسمية اللي وزارة التربية والتعليم نشرتها للترم الأول — تفتح زي ما هي وبتتطبع.</p>' +
+      '<div class="grid"><a class="card grade" href="#/moe"><div class="row">' +
+      '<div class="ico" style="background:#14202a;color:#7dd3fc">📄</div>' +
+      '<div><h3>نماذج الوزارة الاسترشادية</h3>' +
+      '<div class="meta">الصف الأول والتاني الإعدادي · الترم الأول · عربي ولغات</div></div>' +
+      '<span class="chev">‹</span></div></a></div>' +
       '<h2 class="sec">📄 تقرير ولي الأمر</h2>' +
       '<p class="sub">مستواك في كل مادة، الدروس اللي خلصتها، والموضوعات اللي محتاجة مراجعة — جاهز للنسخ أو الطباعة.</p>' +
       '<div class="grid"><a class="card grade" href="#/report"><div class="row">' +
@@ -662,7 +669,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v123b';
+  var VERSION = 'v124';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1309,6 +1316,7 @@
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.ACC && p[0] === 'account') { window.ACC.render(app, header); decorate(); return; }
     if (p[0] === 'sum' && window.SUM) { var sg = p[1] || 'g2', stm = (p[2] === 't2' ? 't2' : 't1'), ssb = p[3] || 'ar'; var sunit = (p[4] === 'u') ? p[5] : undefined; CUR_TERM = stm; window.SUM.render(app, header, sg, stm, ssb, sunit); decorate(); return; }
+    if (window.MOE && p[0] === 'moe') { window.MOE.render(app, header, p); decorate(); return; }
     if (window.LISTENX && p[0] === 'listen') { window.LISTENX.render(app, header, p[1] || 'g2', p[2] === 't2' ? 't2' : 't1', p[3] || 'ar', p[4]); decorate(); return; }
     if (window.CARDS && p[0] === 'cards') { try { app.removeAttribute('data-cards'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); if (app.getAttribute('data-s') === null) app.setAttribute('data-s', 'ar'); } catch (e) {} window.CARDS.render(app, header); decorate(); return; }
     if (window.ADMIN && p[0] === 'admin') { try { app.removeAttribute('data-edit'); app.removeAttribute('data-paper'); app.setAttribute('data-tab', 'lessons'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); } catch (e) {} window.ADMIN.render(app, header); decorate(); return; }
