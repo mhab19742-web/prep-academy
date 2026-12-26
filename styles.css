@@ -406,3 +406,53 @@ header.top .inner{flex-wrap:wrap}
   :root{color-scheme:light !important}
   html,body{background:#fff !important;color:#000 !important;-webkit-print-color-adjust:economy !important;print-color-adjust:economy !important}
 }
+
+/* ===== الرياضيات: كسور وجذور وأشكال توضيحية ===== */
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.15;font-size:.95em}
+.fr .frn{border-bottom:1.5px solid currentColor;padding:0 3px}
+.fr .frd{padding:0 3px}
+.sq{display:inline-flex;align-items:flex-start;line-height:1}
+.sq .sqr{font-size:1.15em}
+.sq .sqq{border-top:1.5px solid currentColor;padding:1px 3px 0;margin-top:.14em}
+sup{font-size:.72em;vertical-align:super;line-height:0}
+.figbox{margin:14px 0;padding:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.figsvg{display:block;max-width:520px;margin:0 auto}
+.figln{stroke:currentColor;stroke-width:1.4;fill:none}
+.figln.ax{stroke-width:1.6}
+.figln.dash{stroke-dasharray:5 4;stroke-width:1.2;opacity:.85}
+.figln.tick{stroke-width:2}
+.figln.curve{stroke-width:2}
+.figpoly{fill:rgba(239,68,68,.12);stroke:currentColor;stroke-width:1.6}
+.figcell{fill:rgba(239,68,68,.08);stroke:currentColor;stroke-width:1.2}
+.figbar{fill:rgba(239,68,68,.55);stroke:currentColor;stroke-width:1}
+.figdot{fill:currentColor}
+.figopen{fill:#0a0a0b;stroke:currentColor;stroke-width:1.6}
+.figmark{fill:none;stroke:currentColor;stroke-width:1.2}
+.figtx{fill:currentColor;font-family:inherit}
+.figcap{opacity:.75}
+.example{margin:16px 0;padding:14px 16px;border:1px solid rgba(239,68,68,.45);border-radius:16px;background:rgba(239,68,68,.07)}
+.example h4{margin:0 0 8px;font-size:16px;color:var(--brand2)}
+.exq{font-weight:700;margin-bottom:8px}
+.exsteps{margin:0 0 8px;padding-inline-start:20px}
+.exsteps li{margin-bottom:4px}
+.exans{font-weight:800;border-top:1px dashed rgba(239,68,68,.45);padding-top:8px}
+@media print{
+  .example,.figbox{background:#fff !important;border:1px solid #000 !important;color:#000 !important;break-inside:avoid}
+  .example h4,.exans{color:#000 !important}
+  .figpoly{fill:none !important;stroke:#000 !important}
+  .figcell{fill:#f2f2f2 !important;stroke:#000 !important}
+  .figbar{fill:#bbb !important;stroke:#000 !important}
+  .figopen{fill:#fff !important;stroke:#000 !important}
+  .figln,.figtx,.figdot,.figmark{stroke:#000 !important;color:#000 !important}
+  .figtx{fill:#000 !important}
+}
+
+/* بطاقة القوانين */
+.formulas{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035)}
+.formulas h4{margin:0 0 8px;font-size:15px;color:var(--brand2)}
+.formulas ul{margin:0;padding:0;list-style:none}
+.formulas li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.formulas li:last-child{border-bottom:0}
+.formulas .flbl{opacity:.85;font-size:14px}
+.formulas .fval{font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
+@media print{.formulas{background:#fff !important;border:1px solid #000 !important;color:#000 !important;break-inside:avoid}.formulas h4{color:#000 !important}}
