@@ -560,6 +560,17 @@
           var sc = app.querySelector('.score');
           sc.hidden = false;
           sc.textContent = 'نتيجتك: ' + right + ' من ' + total + (right === total ? ' — ممتاز! 🎉' : ' — راجع الدرس تاني وجرّب.');
+          if (!quizSaved && total > 0 && (right / total) >= 0.6) {
+            /* عدّى الكويز (٦٠٪ أو أكتر) = الدرس اتذاكر */
+            var dk = g + '/' + s + '/' + l.id;
+            if (!state.done[dk]) {
+              state.done[dk] = 1;
+              try { save(); } catch (e) {}
+              if (window.PROG) { try { window.PROG.touch(); } catch (e) {} }
+              var md = app.querySelector('#markdone');
+              if (md) { md.className = 'btn ghost'; md.textContent = '✅ الدرس متسجل كمذاكرة (دوس للإلغاء)'; }
+            }
+          }
           if (!quizSaved && window.PROG) {
             quizSaved = true;
             var wrongQ = [];
@@ -607,7 +618,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v114';
+  var VERSION = 'v115';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1004,6 +1015,53 @@
     }, 1000);
   }
 
+  /* امتحان ناجح (٥٠٪ أو أكتر) = وحدات الدروس اللي أسئلته جاية منها بتتحسب متذاكرة */
+  function markUnitsStudied(g, s, p, total, mcqTotal) {
+    if (!mcqTotal || (total / mcqTotal) < 0.5) return 0;
+    var sb = subj(g, s);
+    if (!sb) return 0;
+    var umap = {};
+    try { umap = (window.UNITS && window.UNITS[g + '|' + (CUR_TERM === 't2' ? 't2' : 't1') + '|' + s]) || {}; } catch (e) {}
+    if (!Object.keys(umap).length) return 0;
+    function words(t) {
+      return String(t || '').replace(/[^\u0621-\u064Aa-zA-Z0-9 ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 3; });
+    }
+    var lessons = (sb.lessons || []).map(function (l) {
+      var set = {};
+      words((l.keys || []).join(' ') + ' ' + (l.explain || []).join(' ') + ' ' + l.title).forEach(function (w) { set[w] = 1; });
+      return { id: l.id, set: set };
+    });
+    var units = {};
+    (p.sections || []).forEach(function (sec) {
+      (sec.items || []).forEach(function (it) {
+        if (!it.o) return;
+        var qw = words(it.q);
+        if (!qw.length) return;
+        var best = null;
+        lessons.forEach(function (L) {
+          var hit = 0;
+          qw.forEach(function (w) { if (L.set[w]) hit++; });
+          var sc = hit / qw.length;
+          if (!best || sc > best.sc) best = { id: L.id, sc: sc };
+        });
+        if (best && best.sc >= 0.5 && umap[best.id]) units[umap[best.id]] = 1;
+      });
+    });
+    var names = Object.keys(units);
+    if (!names.length) return 0;
+    var n = 0;
+    (sb.lessons || []).forEach(function (l) {
+      if (!units[umap[l.id]]) return;
+      var k = g + '/' + s + '/' + l.id;
+      if (!state.done[k]) { state.done[k] = 1; n++; }
+    });
+    if (n) {
+      try { save(); } catch (e) {}
+      if (window.PROG) { try { window.PROG.touch(); } catch (e) {} }
+    }
+    return n;
+  }
+
   function submitExam(g, s, p) {
     clearExamTimer();
     var total = 0, mcqTotal = 0;
@@ -1037,6 +1095,7 @@
         window.PROG.record({ kind: (s === 'drill') ? 'drill' : 'exam', g: g, s: s, t: CUR_TERM, pid: p.id, title: p.title, score: examState.total, total: examState.mcqTotal, used: examState.used, wrong: examState.wrongList || [] });
       } catch (e) {}
     }
+    try { markUnitsStudied(g, s, p, examState.total, examState.mcqTotal); } catch (e) {}
     renderExamResult(g, s, p);
   }
 
