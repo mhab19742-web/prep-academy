@@ -429,7 +429,7 @@ sup{font-size:.72em;vertical-align:super;line-height:0}
 .figdot{fill:currentColor}
 .figopen{fill:#0a0a0b;stroke:currentColor;stroke-width:1.6}
 .figmark{fill:none;stroke:currentColor;stroke-width:1.2}
-.figtx{fill:currentColor;font-family:inherit}
+.figtx{fill:currentColor;font-family:inherit;direction:ltr;unicode-bidi:isolate}
 .figcap{opacity:.75}
 .example{margin:16px 0;padding:14px 16px;border:1px solid rgba(239,68,68,.45);border-radius:16px;background:rgba(239,68,68,.07)}
 .example h4{margin:0 0 8px;font-size:16px;color:var(--brand2)}
