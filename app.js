@@ -13,11 +13,17 @@
   function mt(s) { return esc(s); }
   var AR_DIGITS = /[\u0660-\u0669]/g;
   function toAscii(x) { return String(x).replace(AR_DIGITS, function (d) { return String.fromCharCode(d.charCodeAt(0) - 1632 + 48); }); }
-  var MATH_RUN = /[0-9√(][0-9\s+\-\u2212×÷=√()\/.,%^²³°<>≈:]{1,}/g;
+  /* أي مقطع من غير حروف عربية فيه رقم وعملية رياضية = تعبير رياضي، بنعزله LTR */
+  var NON_AR = /[^\u0621-\u064A\u0660-\u0669\u066B-\u066D\u0670-\u06D3]+/g;
   function wrapMath(t) {
-    return t.replace(MATH_RUN, function (m) {
-      if (!/[=+×÷√≈^<>]/.test(m) || m.length < 3) return m;
-      return '<span class="mth" dir="ltr">' + m + '</span>';
+    return t.replace(NON_AR, function (seg) {
+      if (!/[0-9]/.test(seg)) return seg;
+      var hasOp = /[=+×÷√^<>\/]/.test(seg);
+      var bareRoot = /√/.test(seg) && seg.trim().length <= 10;
+      if (!hasOp && !bareRoot) return seg;
+      if (!seg.trim()) return seg;
+      var body = (window.MATHX && window.MATHX.typeset) ? window.MATHX.typeset(seg) : esc(seg);
+      return '<bdi class="mth" dir="ltr">' + body + '</bdi>';
     });
   }
   function enBlocks(t) {
@@ -86,10 +92,14 @@
   function wrapLatin(t) {
     return String(t).replace(/([A-Za-z][A-Za-z0-9''\-\.]{1,}(?:\s+[A-Za-z][A-Za-z0-9''\-\.]{1,})*)/g, '<bdi dir="ltr">$1</bdi>');
   }
+  /* تنفيذ دالة على النص اللي بره الوسوم بس — عشان ما نكسرش HTML اتزرع قبلها */
+  function outsideTags(html, fn) {
+    return String(html).split(/(<[^>]*>)/).map(function (p) { return p.charAt(0) === '<' ? p : fn(p); }).join('');
+  }
   function txt(x, sb) {
     var t = esc(x);
     if (!sb) return wrapLatin(t);
-    if (sb === 'ma' || sb === 'sc') return wrapLatin(wrapMath(toAscii(t)));
+    if (sb === 'ma' || sb === 'sc') return outsideTags(wrapMath(toAscii(t)), wrapLatin);
     if (sb === 'en') return t;
     return wrapLatin(t);
   }
@@ -512,6 +522,30 @@
   }
   window.__shuffleQ = shuffleQuestion;
 
+  /* مثال محلول + شكل توضيحي لدروس الرياضيات (من maext.js) */
+  function maExtras(g, s, id) {
+    var pack = window.MAEXT && window.MAEXT[g + '|' + CUR_TERM + '|' + s];
+    var ext = pack && pack[id];
+    if (!ext || !window.MATHX) return '';
+    var h = '';
+    if (ext.formulas && ext.formulas.length) {
+      h += '<div class="formulas"><h4>القوانين المهمة</h4><ul>' + ext.formulas.map(function (fo) {
+        return '<li><span class="flbl">' + esc(fo.l) + '</span><bdi class="mth fval" dir="ltr">' + window.MATHX.typeset(fo.f) + '</bdi></li>';
+      }).join('') + '</ul></div>';
+    }
+    if (ext.fig) {
+      var sv = window.MATHX.fig(ext.fig);
+      if (sv) h += '<div class="figbox">' + sv + '</div>';
+    }
+    if (ext.ex) {
+      h += '<div class="example"><h4>مثال محلول خطوة بخطوة</h4>' +
+        '<div class="exq">' + window.MATHX.typeset(ext.ex.q) + '</div>' +
+        '<ol class="exsteps">' + (ext.ex.steps || []).map(function (x) { return '<li>' + window.MATHX.typeset(x) + '</li>'; }).join('') + '</ol>' +
+        '<div class="exans">الإجابة: ' + window.MATHX.typeset(ext.ex.ans) + '</div></div>';
+    }
+    return h;
+  }
+
   function renderLesson(g, s, id) {
     var sb = subj(g, s); var l = null;
     if (sb) sb.lessons.forEach(function (x) { if (x.id === id) l = x; });
@@ -530,6 +564,7 @@
       '</div>' +
       '<div class="lread-note" id="readnote" hidden></div>' +
       '<div class="explain">' + l.explain.map(function (p) { return blk(p, s); }).join('') + '</div>' +
+      maExtras(g, s, l.id) +
       '<div class="keys"><h4>أهم النقط</h4><ul>' + l.keys.map(function (k) { return '<li>' + txt(k, s) + '</li>'; }).join('') + '</ul></div>';
     if (l.quiz && l.quiz.length) {
       body += '<h2 class="sec">✍️ كويز سريع</h2>';
@@ -626,7 +661,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v120';
+  var VERSION = 'v121';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
