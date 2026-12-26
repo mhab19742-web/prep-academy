@@ -349,3 +349,17 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
 .submitzone .btn:disabled{opacity:.55;cursor:not-allowed}
 .submitzone .note{margin-top:8px;text-align:center}
 @media print{.submitzone{display:none !important}}
+
+/* ===== حروف الاختيارات + ورقة الإجابة (بابل شيت) ===== */
+.olab{display:inline-block;min-width:18px;font-weight:800;opacity:.9}
+.bubblesheet{display:none}
+@media print{
+  .bubblesheet{display:block !important;break-before:page;page-break-before:always;margin-top:6mm}
+  .bubblesheet h3{font-size:12pt;border-bottom:1.5px solid #000;padding-bottom:2mm;margin-bottom:3mm}
+  .bgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:2mm 8mm}
+  .brow{display:flex;align-items:center;gap:3mm;font-size:10pt;break-inside:avoid}
+  .bnum{min-width:12mm;font-weight:700}
+  .bub{display:inline-block;width:6mm;height:6mm;border:1px solid #000;border-radius:50%;text-align:center;line-height:6mm;font-size:8pt}
+  .bnote{margin-top:6mm;font-size:10pt}
+  .olab{color:#000 !important}
+}
