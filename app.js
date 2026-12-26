@@ -607,7 +607,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v113';
+  var VERSION = 'v114';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -837,8 +837,7 @@
         '<div class="mo-instr">تعليمات: اكتب اسمك ورقم الجلوس الأول. عدد الأسئلة والدرجات مكتوبين مع كل سؤال. الوقت المحدد ' +
         esc(String((p.header && (p.header['الزمن'] || p.header['Time'])) || '')) +
         ' — والورقة بتتسلّم لوحدها لما الوقت يخلص. راجع إجاباتك قبل التسليم.</div>' +
-        '<div class="mo-timer"><span class="timer" id="extimer">⏱ ' + fmtClock(examState.left) + '</span>' +
-        '<button class="submit" id="exsubmit">سلّم الورقة</button></div>';
+        '<div class="mo-timer"><span class="timer" id="extimer">⏱ ' + fmtClock(examState.left) + '</span></div>';
     } else {
       body += '<div class="printhead">' + esc(p.title) + ' · ' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</div>' +
         '<div class="paperhead"><div class="paper-title">' + esc(p.title) + '</div>' +
@@ -847,8 +846,7 @@
 
     if (paperView === 'exam' || isMo) {
       if (!isMo) {
-        body += '<div class="exambar"><span class="timer" id="extimer">⏱ ' + fmtClock(examState.left) + '</span>' +
-          '<button class="submit" id="exsubmit">سلّم الورقة</button></div>' +
+        body += '<div class="exambar"><span class="timer" id="extimer">⏱ ' + fmtClock(examState.left) + '</span></div>' +
           '<div class="note">في وضع الامتحان مفيش إجابات بتظهر. جاوب وخلّص وبعدين سلّم الورقة تشوف درجتك والمراجعة.</div>';
       }
       p.sections.forEach(function (sec, si) {
@@ -870,6 +868,8 @@
         body += '</div>';
       });
       if (isMo) body += '<div class="mo-end">انتهت الأسئلة — بالتوفيق والنجاح</div></div>';
+      body += '<div class="submitzone"><button class="btn" id="exsubmit" disabled>سلّم الورقة</button>' +
+        '<div class="note" id="subnote">لازم تجاوب سؤال واحد على الأقل قبل التسليم — والتسليم محتاج تأكيد.</div></div>';
       body += '</div>';
       app.innerHTML = header(p.title, sb.name + ' · ' + gradeLabel(g), backHref) + body;
       wireModes(g, s, pid);
@@ -963,7 +963,39 @@
       ta.oninput = function () { examState.texts[ta.dataset.k] = ta.value; };
     });
     var sub = app.querySelector('#exsubmit');
-    if (sub) sub.onclick = function () { submitExam(g, s, p); };
+    var confirmStage = false;
+    function answeredCount() {
+      var n = Object.keys(examState.answers || {}).length;
+      Object.keys(examState.texts || {}).forEach(function (k) { if (String(examState.texts[k] || '').trim()) n++; });
+      return n;
+    }
+    function refreshSub() {
+      if (!sub) return;
+      var n = answeredCount();
+      sub.disabled = n === 0;
+      sub.textContent = n === 0 ? 'سلّم الورقة (جاوب الأول)' : (confirmStage ? 'متأكد؟ دوس تاني للتسليم ✅' : 'سلّم الورقة');
+    }
+    if (sub) {
+      sub.onclick = function () {
+        if (answeredCount() === 0) return;
+        if (!confirmStage) {
+          confirmStage = true;
+          refreshSub();
+          setTimeout(function () { if (!examState.submitted) { confirmStage = false; refreshSub(); } }, 9000);
+          return;
+        }
+        submitExam(g, s, p);
+      };
+      refreshSub();
+    }
+    Array.prototype.forEach.call(app.querySelectorAll('.xopt'), function (b) {
+      var prev = b.onclick;
+      b.onclick = function (ev) { if (prev) prev.call(b, ev); refreshSub(); };
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('.essay'), function (ta) {
+      var prevIn = ta.oninput;
+      ta.oninput = function (ev) { if (prevIn) prevIn.call(ta, ev); refreshSub(); };
+    });
     var el = app.querySelector('#extimer');
     examState.timer = setInterval(function () {
       examState.left--;
