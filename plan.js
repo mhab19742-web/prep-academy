@@ -105,7 +105,7 @@
     var cfg = load();
     var today = dayKey();
     var head = headerFn ? headerFn('خطة مذاكرة', 'خطة يومية من المنهج والوقت الباقي', '#/') : '';
-    if (!cfg.g) { cfg = { g: 'g2', t: 't1', date: '', perDay: 3 }; }
+    if (!cfg.g) { cfg = { g: (window.MYGRADE ? window.MYGRADE.get() : 'g2'), t: 't1', date: '', perDay: 3 }; }
 
     var plan = null;
     if (cfg.date) {
