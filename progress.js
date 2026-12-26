@@ -120,7 +120,14 @@
   }
 
   /* ===== صفحة سجلي ===== */
+  var lastHeadFn = null;
+  function myGradeNow() { try { return (window.MYGRADE && window.MYGRADE.get) ? window.MYGRADE.get() : 'g2'; } catch (e) { return 'g2'; } }
+
   function renderHistory(mount, headerFn) {
+    if (headerFn) lastHeadFn = headerFn;
+    var scope = mount.getAttribute('data-scope') || 'mine';
+    var more = mount.getAttribute('data-more') === '1';
+    var mine = myGradeNow();
     var head_ = headerFn ? headerFn('سجلي', 'نتايجك وتقدمك · محفوظة على جهازك', '#/') : pageHead();
     var st = stats();
     var d = load();
@@ -143,7 +150,13 @@
         '<h3 style="font-size:26px;margin:6px 0">' + value + '</h3>' +
         '<div class="meta">' + esc(meta || '') + '</div></div>';
     };
-    var body = head +
+    var GRN = { g1: 'الصف الأول الإعدادي', g2: 'الصف الثاني الإعدادي', g3: 'الصف الثالث الإعدادي' };
+    var scopeBar = '<div class="card" style="margin-bottom:12px"><label style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:700">الصف' +
+      '<select id="ph-scope" class="essay" style="max-width:260px">' +
+      '<option value="mine"' + (scope !== 'all' ? ' selected' : '') + '>' + GRN[mine] + ' (صفّي)</option>' +
+      '<option value="all"' + (scope === 'all' ? ' selected' : '') + '>كل الصفوف</option></select>' +
+      '<span class="meta">الافتراضي صفّك — اختار «كل الصفوف» لو عايز تشوف كل حاجة.</span></label></div>';
+    var body = head + scopeBar +
       '<div class="grid two">' +
       statCard('متوسط الدرجات', st.avg === null ? '—' : st.avg + '%', st.graded.length + ' نتيجة محفوظة') +
       statCard('أحسن نتيجة', st.best ? st.best.p + '%' : '—', st.best ? (st.best.r.title || '') : 'لسه مفيش') +
@@ -157,7 +170,8 @@
 
     /* أحسن نتيجة لكل مادة + شريط تقدم */
     var rows = '';
-    ['g1', 'g2', 'g3'].forEach(function (g) {
+    var gradeList = (scope === 'all') ? ['g1', 'g2', 'g3'] : [mine];
+    gradeList.forEach(function (g) {
       ['t1', 't2'].forEach(function (t) {
         ['ar', 'en', 'st', 'sc', 'ma'].forEach(function (s) {
           var tot = lessonsTotal(g, s, t);
@@ -187,7 +201,9 @@
 
     /* قائمة النتايج */
     body += '<h2 class="sec">📋 كل النتايج (الأحدث الأول)</h2>';
-    var list = d.results.slice().sort(function (a, b) { return b.ts - a.ts; });
+    var list = d.results.slice().filter(function (r) { return scope === 'all' || !r.g || r.g === mine; }).sort(function (a, b) { return b.ts - a.ts; });
+    var totalShown = list.length;
+    if (!more) list = list.slice(0, 20);
     body += '<div class="grid">';
     list.forEach(function (r) {
       var p = r.total ? pct(r.score, r.total) : null;
@@ -200,7 +216,11 @@
         '<div dir="ltr" style="font-size:24px;font-weight:800;color:' + color + '">' + (r.score) + ' / ' + (r.total) + '</div>' +
         '<div class="meta">' + (p === null ? '' : p + '%') + '</div></div></div></div>';
     });
-    body += '</div>' +
+    body += '</div>';
+    if (!more && totalShown > 20) {
+      body += '<button class="btn ghost" id="ph-more" style="margin-top:12px">شوف كل النتايج (' + totalShown + ')</button>';
+    }
+    body +=
       '<div class="note">الترتيب مع طلبة تانيين مش ممكن من غير سيرفر وحسابات — التطبيق بيشتغل على جهازك لوحده، فالأرقام اللي فوق كلها لك انت بس على الجهاز ده.</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">' +
       '<a class="btn" href="#/g2/t2">حل امتحان جديد</a>' +
@@ -211,6 +231,10 @@
       '<a class="btn ghost" href="#/remind">⏰ تذكير المذاكرة</a>' +
       '<a class="btn ghost" href="#/">الرئيسية</a></div></div>';
     mount.innerHTML = head_ + body;
+    var sc = mount.querySelector('#ph-scope');
+    if (sc) sc.onchange = function () { mount.setAttribute('data-scope', this.value); renderHistory(mount, lastHeadFn); };
+    var mo = mount.querySelector('#ph-more');
+    if (mo) mo.onclick = function () { mount.setAttribute('data-more', '1'); renderHistory(mount, lastHeadFn); };
   }
 
   function pageHead() {
