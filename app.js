@@ -470,6 +470,7 @@
     if (sb) sb.lessons.forEach(function (x) { if (x.id === id) l = x; });
     if (!l) { app.innerHTML = header('الدرس', '', '#/' + g + T() + '/' + s) + '<div class="wrap"><div class="empty">الدرس مش موجود.</div></div>'; return; }
     if (window.ADMIN && window.ADMIN.apply) { try { l = window.ADMIN.apply(g, s, l); } catch (e) {} }
+    if (window.QBANK && window.QBANK.extend) { try { l = Object.assign({}, l, { quiz: window.QBANK.extend(g, s, l, CUR_TERM) }); } catch (e) {} }
     var ytQuery = l.title + ' ' + gradeWord(g) + ' إعدادي ' + SUBJ_TITLES[s];
     var ytHref = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(ytQuery);
     var body = '<div class="wrap"><span class="pill">' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</span>' +
@@ -565,7 +566,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v110';
+  var VERSION = 'v111';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -701,6 +702,19 @@
           });
         });
       });
+      if (window.QBANK && window.QBANK.forTopic) {
+        w.topics.forEach(function (tp) {
+          if (!tp) return;
+          var gen = [];
+          try { gen = window.QBANK.forTopic(w.g, w.s, tp, w.t) || []; } catch (e) { gen = []; }
+          gen.forEach(function (q) {
+            var qq = String(q && q.q || '').trim();
+            if (!qq || usedQ[qq] || seen[qq]) return;
+            if (!q.o || typeof q.a !== 'number') return;
+            pool.push({ it: { q: qq, o: q.o, a: q.a, why: q.why }, q: qq, same: true });
+          });
+        });
+      }
       if (!pool.length) return;
       pool.sort(function (a, b) { return (b.same ? 1 : 0) - (a.same ? 1 : 0); });
       var want = Math.min(10 - count, Math.max(3, Math.ceil(10 / Math.max(1, grouped.length))));
