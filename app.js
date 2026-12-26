@@ -22,8 +22,11 @@
       var bareRoot = /√/.test(seg) && seg.trim().length <= 10;
       if (!hasOp && !bareRoot) return seg;
       if (!seg.trim()) return seg;
-      var body = (window.MATHX && window.MATHX.typeset) ? window.MATHX.typeset(seg) : esc(seg);
-      return '<bdi class="mth" dir="ltr">' + body + '</bdi>';
+      var pm = seg.match(/^([\s:\u060C\u061B]*)([\s\S]*?)([\s:\u060C\u061B]*)$/);
+      var pre = pm ? pm[1] : '', core = pm ? pm[2] : seg, post = pm ? pm[3] : '';
+      if (!/[0-9]/.test(core)) return seg;
+      var body = (window.MATHX && window.MATHX.typeset) ? window.MATHX.typeset(core) : esc(core);
+      return pre + '<bdi class="mth" dir="ltr">' + body + '</bdi>' + post;
     });
   }
   function enBlocks(t) {
@@ -832,7 +835,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v146';
+  var VERSION = 'v147';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
