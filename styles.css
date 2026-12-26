@@ -468,3 +468,23 @@ sup{font-size:.72em;vertical-align:super;line-height:0}
 .lbody p{margin:0 0 8px}
 .btn.small{padding:8px 14px;font-size:14px}
 @media print{.lcard,.ltext,.lbtns{display:none !important}}
+
+/* ===== نماذج الوزارة الاسترشادية ===== */
+.moecard{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:10px 0;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);text-decoration:none;color:inherit}
+.moecard:active{background:rgba(239,68,68,.12)}
+.moenum{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:rgba(239,68,68,.18);color:var(--brand2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.moetxt{flex:1;min-width:0}
+.moetxt b{display:block;font-size:15px}
+.moetxt small{display:block;opacity:.7;font-size:12px;margin-top:3px;line-height:1.5}
+.moechev{opacity:.5;font-size:22px}
+.moepages{margin:14px 0}
+.moepage{margin:0 0 14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.moepage img{display:block;width:100%;height:auto}
+.moeload{padding:26px 10px;text-align:center;opacity:.7;font-size:14px;color:#111;background:#fff}
+@media print{
+  .moecard,.moechev,.lbtns{display:none !important}
+  .moepage{border:0 !important;margin:0 !important;break-after:page;page-break-after:always;border-radius:0 !important}
+  .moepage:last-child{break-after:auto;page-break-after:auto}
+  .moepage img{width:100% !important}
+  .moeload{display:none !important}
+}
