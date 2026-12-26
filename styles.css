@@ -457,3 +457,14 @@ sup{font-size:.72em;vertical-align:super;line-height:0}
 .formulas .flbl{opacity:.85;font-size:14px}
 .formulas .fval{font-weight:700;direction:ltr;unicode-bidi:isolate;display:inline-block}
 @media print{.formulas{background:#fff !important;border:1px solid #000 !important;color:#000 !important;break-inside:avoid}.formulas h4{color:#000 !important}}
+
+/* ===== تدريب الاستماع ===== */
+.lcard{margin:14px 0;padding:14px 16px;border:1px solid rgba(239,68,68,.4);border-radius:16px;background:rgba(239,68,68,.06)}
+.lbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lbtns .btn{width:auto}
+.lnote{font-size:14px;opacity:.85}
+.ltext{margin:14px 0;padding:14px;border:1px dashed var(--line);border-radius:16px;position:relative}
+.lcover{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 6px;font-weight:700;opacity:.85;text-align:center}
+.lbody p{margin:0 0 8px}
+.btn.small{padding:8px 14px;font-size:14px}
+@media print{.lcard,.ltext,.lbtns{display:none !important}}
