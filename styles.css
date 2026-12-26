@@ -387,3 +387,22 @@ header.top .inner{flex-wrap:wrap}
   .card .btn{display:none !important}
   .olab{color:#000 !important}
 }
+
+/* ٤) الطباعة: منع الخروج عن عرض الورقة (كان بيقصّ يمين الورقة والبابل شيت) */
+@media print{
+  html,body{width:auto !important;overflow:visible !important}
+  .opt,.essay,.paper-table,.bubblesheet,.bgrid,.brow,.q,.section,.paperhead{box-sizing:border-box !important}
+  .opt{width:auto !important}
+  .paper-table{max-width:100% !important}
+  .bubblesheet{max-width:100% !important;overflow:hidden !important}
+  .bgrid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  .brow{min-width:0 !important;gap:2mm !important}
+  .bnum{min-width:9mm !important}
+  .bub{width:5mm !important;height:5mm !important;line-height:5mm !important;font-size:7.5pt !important}
+}
+
+/* ٥) الطباعة: منع طباعة خلفية الثيم الغامق (كانت بتطلع إطار أسود حوالين الورقة لو "طباعة الخلفيات" مفعّلة) */
+@media print{
+  :root{color-scheme:light !important}
+  html,body{background:#fff !important;color:#000 !important;-webkit-print-color-adjust:economy !important;print-color-adjust:economy !important}
+}
