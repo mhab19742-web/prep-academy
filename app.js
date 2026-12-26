@@ -561,6 +561,7 @@
       '<button class="ltool" id="readbtn">🔊 اسمع الدرس</button>' +
       '<button class="ltool ghost2" id="pausebtn" hidden>⏸ وقف مؤقت</button>' +
       '<a class="ltool ghost2" href="' + ytHref + '" target="_blank" rel="noopener">🎬 شوف شرح بالفيديو</a>' +
+      (/استماع/.test(l.title) ? '<a class="ltool" href="#/listen/' + g + '/' + CUR_TERM + '/' + s + '/' + l.id + '">🎧 تدريب استماع</a>' : '') +
       '</div>' +
       '<div class="lread-note" id="readnote" hidden></div>' +
       '<div class="explain">' + l.explain.map(function (p) { return blk(p, s); }).join('') + '</div>' +
@@ -661,7 +662,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v121';
+  var VERSION = 'v122';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1308,6 +1309,7 @@
     if (window.SYNC && p[0] === 'sync') { window.SYNC.render(app, header); decorate(); return; }
     if (window.ACC && p[0] === 'account') { window.ACC.render(app, header); decorate(); return; }
     if (p[0] === 'sum' && window.SUM) { var sg = p[1] || 'g2', stm = (p[2] === 't2' ? 't2' : 't1'), ssb = p[3] || 'ar'; var sunit = (p[4] === 'u') ? p[5] : undefined; CUR_TERM = stm; window.SUM.render(app, header, sg, stm, ssb, sunit); decorate(); return; }
+    if (window.LISTENX && p[0] === 'listen') { window.LISTENX.render(app, header, p[1] || 'g2', p[2] === 't2' ? 't2' : 't1', p[3] || 'ar', p[4]); decorate(); return; }
     if (window.CARDS && p[0] === 'cards') { try { app.removeAttribute('data-cards'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); if (app.getAttribute('data-s') === null) app.setAttribute('data-s', 'ar'); } catch (e) {} window.CARDS.render(app, header); decorate(); return; }
     if (window.ADMIN && p[0] === 'admin') { try { app.removeAttribute('data-edit'); app.removeAttribute('data-paper'); app.setAttribute('data-tab', 'lessons'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); } catch (e) {} window.ADMIN.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
