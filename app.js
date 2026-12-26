@@ -618,7 +618,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v117';
+  var VERSION = 'v118';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -804,7 +804,7 @@
       if (!p) {
         app.innerHTML = header('تدريب على أخطائك', '', '#/me') +
           '<div class="wrap"><div class="empty">لسه مفيش غلطات متسجلة. حل ورقة امتحان أو كويز درس الأول — وبعدها هجهّزلك تدريب على نفس الموضوعات اللي غلطت فيها.</div>' +
-          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#/g2/t1">حل امتحان</a><a class="btn ghost" href="#/">الرئيسية</a></div></div>';
+          '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn" href="#/' + myGrade() + '/t1">حل امتحان</a><a class="btn ghost" href="#/">الرئيسية</a></div></div>';
         decorate();
         return;
       }
