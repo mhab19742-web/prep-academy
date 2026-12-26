@@ -363,3 +363,27 @@ footer.foot{text-align:center;color:#52525b;font-size:12.5px;padding:26px 0}
   .bnote{margin-top:6mm;font-size:10pt}
   .olab{color:#000 !important}
 }
+
+/* ===== إصلاحات الليّاوت (تدقيق) ===== */
+/* ١) الزرار جوه الكارت ما يتكسرش سطر سطر */
+.card .btn{display:inline-block;width:auto;padding:11px 18px;margin:10px 0 0}
+.card .btn.ghost{display:inline-block;width:auto}
+/* ٢) العنوان الطويل ما يجيش تحت زرار الرجوع */
+.brand{min-width:0;flex:1}
+.brand-name{display:block;max-width:100%;overflow-wrap:anywhere;word-break:break-word;line-height:1.25}
+header.top .inner{flex-wrap:wrap}
+@media (max-width:560px){
+  header.top .inner{flex-direction:column;align-items:stretch;gap:8px}
+  .back{align-self:flex-start;order:-1}
+  .brand{align-items:flex-start}
+  .brand .logo{flex:0 0 auto}
+  .brand-name{font-size:18px}
+}
+/* ٣) الطباعة: عنوان واحد، ومن غير أدوات التحكم */
+@media print{
+  .paperhead .paper-title{display:none !important}
+  .submitzone,.exambar,.mo-timer{display:none !important}
+  #rp-scope,#rp-copy,#rp-print,#ph-scope,#ph-more,.osum-units,.submitzone .btn{display:none !important}
+  .card .btn{display:none !important}
+  .olab{color:#000 !important}
+}
