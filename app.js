@@ -655,6 +655,23 @@
         '<div class="meta">' + esc([marks, mins].filter(Boolean).join(' · ')) + '</div></div>' +
         '<span class="chev">‹</span></div></a>';
     }).join('');
+    var govList = '';
+    if (window.GOV) {
+      var gv = window.GOV.papers(g, s, sb, CUR_TERM);
+      if (gv.length) {
+        govList = '<h2 class="sec">على نمط امتحانات المحافظات</h2>' +
+          '<p class="sub">' + esc(window.GOV.NOTE) + '</p>' +
+          '<div class="grid">' + gv.map(function (p, i) {
+            var mins = (p.header && (p.header['الزمن'] || p.header['Time'])) || '';
+            var marks = (p.header && (p.header['الدرجة الكلية'] || p.header['Total'])) || '';
+            return '<a class="card" href="#/' + g + T() + '/' + s + '/exam/' + p.id + '"><div class="row">' +
+              '<div class="lesson-num">' + (i + 1) + '</div>' +
+              '<div><h3 style="font-size:16.5px">' + esc(p.title) + '</h3>' +
+              '<div class="meta">' + esc([marks, mins].filter(Boolean).join(' · ')) + '</div></div>' +
+              '<span class="chev">‹</span></div></a>';
+          }).join('') + '</div>';
+      }
+    }
     app.innerHTML = header('امتحانات ' + sb.name, GRADE_TITLES[g], '#/' + g + T() + '/' + s) +
       '<div class="wrap"><h1 class="page">أوراق الامتحان</h1>' + gradeStrip(g, s) +
       '<p class="sub">كل ورقة بنفس ترتيب ورقة الوزارة: بيانات الورقة، ثم الأسئلة بالدرجات، وفي الآخر الإجابة النموذجية.</p>' +
@@ -663,7 +680,7 @@
       '<div style="flex:1"><h3 style="font-size:17px">امتحان رسمي زي الوزارة</h3>' +
       '<div class="meta">ورقة بيضاء بشكل ورقة الوزارة · وقتها الكامل · تسليم أوتوماتيك لما الوقت يخلص</div></div>' +
       '<button class="btn" id="mostart">ابدأ</button></div></div>' +
-      '<div class="grid">' + list + '</div></div>';
+      '<div class="grid">' + list + '</div>' + govList + '</div>';
     var mb = app.querySelector('#mostart');
     if (mb) mb.onclick = function () { startAttempt(g, s, sb.exams[0].id, 'ministry'); };
   }
@@ -881,6 +898,7 @@
       sb = { name: 'تدريب على أخطائك', icon: '🎯' };
     }
     else if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
+    if (!p && window.GOV && sb) p = window.GOV.find(g, s, pid, sb, CUR_TERM);
     if (p && window.ADMIN && window.ADMIN.applyPaper) { try { p = window.ADMIN.applyPaper(g, s, p); } catch (e) {} }
     if (p) { try { p = shufflePaper(p); } catch (e) {} }
     var backHref = (s === 'full') ? '#/' + g + T() : (s === 'drill') ? '#/me' : '#/' + g + T() + '/' + s + '/exam';
@@ -920,6 +938,7 @@
         ' — والورقة بتتسلّم لوحدها لما الوقت يخلص. راجع إجاباتك قبل التسليم.</div>' +
         '<div class="mo-timer"><span class="timer" id="extimer">⏱ ' + fmtClock(examState.left) + '</span></div>';
     } else {
+      if (p.gov && window.GOV) body += '<div class="govnote">' + esc(window.GOV.NOTE) + '</div>';
       body += '<div class="printhead">' + esc(p.title) + ' · ' + esc(sb.name) + ' · ' + esc(GRADE_TITLES[g]) + ' · ' + esc(termLabel(CUR_TERM)) + '</div>' +
         '<div class="paperhead"><div class="paper-title">' + esc(p.title) + '</div>' +
         '<table class="paper-table">' + rows + '</table>' + modes + '</div>';
