@@ -543,7 +543,8 @@
   function renderExamList(g, s) {
     var sb = subj(g, s);
     if (!sb || !sb.exams || !sb.exams.length) return renderExam(g, s);
-    var list = sb.exams.map(function (p, i) {
+    var list = sb.exams.map(function (p0, i) {
+      var p = (window.ADMIN && window.ADMIN.applyPaper) ? (function () { try { return window.ADMIN.applyPaper(g, s, p0); } catch (e) { return p0; } })() : p0;
       var mins = (p.header && (p.header["الزمن"] || p.header["Time"])) || '';
       var marks = (p.header && (p.header["الدرجة الكلية"] || p.header["Total"])) || '';
       return '<a class="card" href="#/' + g + T() + '/' + s + '/exam/' + p.id + '"><div class="row">' +
@@ -566,7 +567,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v111';
+  var VERSION = 'v112';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -691,7 +692,9 @@
       var sb = m[w.s];
       if (!sb || !sb.exams) return;
       var pool = [];
-      sb.exams.forEach(function (p) {
+      sb.exams.forEach(function (p0) {
+        var p = p0;
+        if (window.ADMIN && window.ADMIN.applyPaper) { try { p = window.ADMIN.applyPaper(w.g, w.s, p0); } catch (e) {} }
         (p.sections || []).forEach(function (sec) {
           var same = w.topics.some(function (tp) { return tp && String(sec.name || '').indexOf(String(tp).slice(0, 10)) >= 0; });
           (sec.items || []).forEach(function (it) {
@@ -757,6 +760,7 @@
       sb = { name: 'تدريب على أخطائك', icon: '🎯' };
     }
     else if (sb && sb.exams) sb.exams.forEach(function (x) { if (x.id === pid) p = x; });
+    if (p && window.ADMIN && window.ADMIN.applyPaper) { try { p = window.ADMIN.applyPaper(g, s, p); } catch (e) {} }
     var backHref = (s === 'full') ? '#/' + g + T() : (s === 'drill') ? '#/me' : '#/' + g + T() + '/' + s + '/exam';
     if (!p) { app.innerHTML = header('امتحان', '', backHref) + '<div class="wrap"><div class="empty">الورقة مش موجودة.</div></div>'; return; }
     clearExamTimer();
@@ -1099,7 +1103,7 @@
     if (window.ACC && p[0] === 'account') { window.ACC.render(app, header); decorate(); return; }
     if (p[0] === 'sum' && window.SUM) { var sg = p[1] || 'g2', stm = (p[2] === 't2' ? 't2' : 't1'), ssb = p[3] || 'ar'; var sunit = (p[4] === 'u') ? p[5] : undefined; CUR_TERM = stm; window.SUM.render(app, header, sg, stm, ssb, sunit); decorate(); return; }
     if (window.CARDS && p[0] === 'cards') { try { app.removeAttribute('data-cards'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); if (app.getAttribute('data-s') === null) app.setAttribute('data-s', 'ar'); } catch (e) {} window.CARDS.render(app, header); decorate(); return; }
-    if (window.ADMIN && p[0] === 'admin') { try { app.removeAttribute('data-edit'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); } catch (e) {} window.ADMIN.render(app, header); decorate(); return; }
+    if (window.ADMIN && p[0] === 'admin') { try { app.removeAttribute('data-edit'); app.removeAttribute('data-paper'); app.setAttribute('data-tab', 'lessons'); if (!app.getAttribute('data-g')) app.setAttribute('data-g', 'g2'); } catch (e) {} window.ADMIN.render(app, header); decorate(); return; }
     if (window.SEARCH && p[0] === 'search') {
       var qq = '';
       try { qq = decodeURIComponent(p.slice(1).join('/') || ''); } catch (e) { qq = ''; }
