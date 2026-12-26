@@ -9,5 +9,9 @@ window.EXPLAIN_FILES = {
   'g3|t1|en': {
     file: 'explain-g3-en-t1.js',
     ids: ['en1', 'en2', 'en3', 'en4', 'en5', 'en6', 'en7', 'en8', 'en9', 'en10', 'en11', 'en12']
+  },
+  'g3|t1|st': {
+    file: 'explain-g3-st-t1.js',
+    ids: ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7', 'st8', 'st9', 'st10', 'st11', 'st12']
   }
 };
