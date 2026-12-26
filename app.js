@@ -618,7 +618,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v116';
+  var VERSION = 'v117';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -1219,6 +1219,17 @@
   function route() {
     try { routeNow(); } catch (e) { crash(e); }
   }
+  /* صفّ الطالب: بيتحفظ أول ما يفتح أي صفحة صف، وبتبني عليه الافتراضيات */
+  var MYG_KEY = 'mzakra-prep-mygrade-v1';
+  function myGrade() {
+    try { var v = localStorage.getItem(MYG_KEY); return (v === 'g1' || v === 'g2' || v === 'g3') ? v : 'g2'; } catch (e) { return 'g2'; }
+  }
+  function setMyGrade(g) {
+    if (g !== 'g1' && g !== 'g2' && g !== 'g3') return;
+    try { localStorage.setItem(MYG_KEY, g); } catch (e) {}
+  }
+  window.MYGRADE = { get: myGrade, set: setMyGrade };
+
   function routeNow() {
     var h = (location.hash || '#/').replace(/^#\/?/, '');
     var p = h ? h.split('/') : [];
@@ -1242,6 +1253,7 @@
       window.SEARCH.render(app, header, qq); decorate(); return;
     }
     var g = null, term = 't1', rest = [];
+    if (p[0] === 'g1' || p[0] === 'g2' || p[0] === 'g3') setMyGrade(p[0]);
     if (p[0] && GRADE_TITLES[p[0]]) {
       g = p[0];
       if (p[1] === 't1' || p[1] === 't2') { term = p[1]; rest = p.slice(2); }
