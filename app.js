@@ -14,9 +14,9 @@
   var AR_DIGITS = /[\u0660-\u0669]/g;
   function toAscii(x) { return String(x).replace(AR_DIGITS, function (d) { return String.fromCharCode(d.charCodeAt(0) - 1632 + 48); }); }
   /* أي مقطع من غير حروف عربية فيه رقم وعملية رياضية = تعبير رياضي، بنعزله LTR */
-  var NON_AR = /[^\u0621-\u064A\u0660-\u0669\u066B-\u066D\u0670-\u06D3]+/g;
+  /* المقطع الرياضي قد يحتوي حروفًا عربية مفردة (س، ص، أ) كمتغيرات، فلا نقطعه عندها */
   function wrapMath(t) {
-    return t.replace(NON_AR, function (seg) {
+    function piece(seg) {
       if (!/[0-9]/.test(seg)) return seg;
       var hasOp = /[=+×÷√^<>\/]/.test(seg);
       var bareRoot = /√/.test(seg) && seg.trim().length <= 10;
@@ -25,9 +25,25 @@
       var pm = seg.match(/^([\s:\u060C\u061B]*)([\s\S]*?)([\s:\u060C\u061B]*)$/);
       var pre = pm ? pm[1] : '', core = pm ? pm[2] : seg, post = pm ? pm[3] : '';
       if (!/[0-9]/.test(core)) return seg;
+      var tail = core.match(/[.!?]+$/);
+      if (tail) { post = tail[0] + post; core = core.slice(0, -tail[0].length); }
+      if (!core.trim()) return seg;
       var body = (window.MATHX && window.MATHX.typeset) ? window.MATHX.typeset(core) : esc(core);
       return pre + '<bdi class="mth" dir="ltr">' + body + '</bdi>' + post;
-    });
+    }
+    var out = '', buf = '';
+    function isAr(ch) { if (!ch) return false; var c = ch.charCodeAt(0); return c >= 0x621 && c <= 0x64A; }
+    function flush() { if (buf) { out += piece(buf); buf = ''; } }
+    for (var i = 0; i < t.length; i++) {
+      var ch = t[i];
+      if (!isAr(ch)) { buf += ch; continue; }
+      var prev = i > 0 ? t[i - 1] : '', next = i + 1 < t.length ? t[i + 1] : '';
+      var standalone = (!prev || /\s/.test(prev)) && (!next || /\s/.test(next));
+      if (isAr(next) || isAr(prev) || standalone) { flush(); out += ch; }
+      else { buf += ch; }
+    }
+    flush();
+    return out || t;
   }
   function enBlocks(t) {
     var out = '', buf = '';
@@ -835,7 +851,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v148';
+  var VERSION = 'v149';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
