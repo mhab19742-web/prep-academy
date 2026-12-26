@@ -1,8 +1,8 @@
 /* عارض الرياضيات: كسور وجذور وأسس + أشكال SVG — math.js */
 (function () {
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function frac(n, d) { return '<span class="fr"><span class="frn">' + n + '</span><span class="frd">' + d + '</span></span>'; }
-  function rad(x) { return '<span class="sq"><span class="sqr">√</span><span class="sqq">' + x + '</span></span>'; }
+  function frac(n, d) { return '<span class="fr" dir="ltr"><span class="frn">' + n + '</span><span class="frd">' + d + '</span></span>'; }
+  function rad(x) { return '<span class="sq" dir="ltr"><span class="sqr">√</span><span class="sqq">' + x + '</span></span>'; }
 
   var HOLD = [];
   function hold(html) { HOLD.push(html); return '\u0001' + (HOLD.length - 1) + '\u0001'; }
