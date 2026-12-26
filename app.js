@@ -83,12 +83,15 @@
     if (sb === 'ma' || sb === 'sc') return '<p>' + wrapMath(toAscii(t)) + '</p>';
     return '<p>' + t + '</p>';
   }
+  function wrapLatin(t) {
+    return String(t).replace(/([A-Za-z][A-Za-z0-9''\-\.]{1,}(?:\s+[A-Za-z][A-Za-z0-9''\-\.]{1,})*)/g, '<bdi dir="ltr">$1</bdi>');
+  }
   function txt(x, sb) {
     var t = esc(x);
-    if (!sb) return t;
-    if (sb === 'ma' || sb === 'sc') return wrapMath(toAscii(t));
+    if (!sb) return wrapLatin(t);
+    if (sb === 'ma' || sb === 'sc') return wrapLatin(wrapMath(toAscii(t)));
     if (sb === 'en') return t;
-    return t;
+    return wrapLatin(t);
   }
   function para(x, sb) {
     var t = esc(x);
@@ -472,6 +475,9 @@
     for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; }
     return h >>> 0;
   }
+  function arDigits(str) {
+    return String(str == null ? '' : str).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
   var OLET = ['أ', 'ب', 'ج', 'د', 'هـ'];
   function olabel(i) { return '<span class="olab">' + (OLET[i] || (i + 1)) + ')</span> '; }
   function shuffleQuestion(q) {
@@ -620,7 +626,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v119';
+  var VERSION = 'v120';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
@@ -854,7 +860,7 @@
       '<button class="mode' + (paperView === 'train' ? ' on' : '') + '" data-mode="train">تدريب</button>' +
       '<button class="mode' + (paperView === 'exam' ? ' on' : '') + '" data-mode="exam">امتحان</button>' +
       '<button class="mode' + (paperView === 'ministry' ? ' on' : '') + '" data-mode="ministry">رسمي زي الوزارة</button>' +
-      '<button class="ltool printbtn" id="printpaper" type="button">🖨 اطبع الورقة / احفظ PDF</button>' +
+      '<button class="ltool printbtn" id="printpaper" type="button">اطبع الورقة / احفظ PDF</button>' +
       '</div>';
     var isMo = (paperView === 'ministry');
     var body = '<div class="wrap">';
@@ -883,7 +889,7 @@
       }
       p.sections.forEach(function (sec, si) {
         body += '<div class="section"><div class="section-head"><span>' + esc(sec.name) + '</span>' +
-          (sec.marks ? '<span class="badge">' + esc(sec.marks) + '</span>' : '') + '</div>';
+          (sec.marks ? '<span class="badge">' + esc(arDigits(sec.marks)) + '</span>' : '') + '</div>';
         if (sec.passage) body += '<div class="passage">' + esc(sec.passage) + '</div>';
         sec.items.forEach(function (it, ii) {
           var k = si + '-' + ii;
@@ -913,7 +919,7 @@
     var answers = [];
     p.sections.forEach(function (sec, si) {
       body += '<div class="section"><div class="section-head"><span>' + esc(sec.name) + '</span>' +
-        (sec.marks ? '<span class="badge">' + esc(sec.marks) + '</span>' : '') + '</div>';
+        (sec.marks ? '<span class="badge">' + esc(arDigits(sec.marks)) + '</span>' : '') + '</div>';
       if (sec.passage) body += '<div class="passage">' + esc(sec.passage) + '</div>';
       sec.items.forEach(function (it, ii) {
         var n = (si + 1) + '.' + (ii + 1);
@@ -1146,7 +1152,7 @@
     body += '<h2 class="sec">📋 مراجعة الورقة</h2>';
     p.sections.forEach(function (sec, si) {
       body += '<div class="section"><div class="section-head"><span>' + esc(sec.name) + '</span>' +
-        (sec.marks ? '<span class="badge">' + esc(sec.marks) + '</span>' : '') + '</div>';
+        (sec.marks ? '<span class="badge">' + esc(arDigits(sec.marks)) + '</span>' : '') + '</div>';
       sec.items.forEach(function (it, ii) {
         var k = si + '-' + ii;
         var mine = examState.answers[k];
@@ -1344,10 +1350,20 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
+      function servedVersion(cb) {
+        try {
+          fetch('app.js?vcheck=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+            var m = String(t).match(/VERSION\s*=\s*'([^']+)'/);
+            cb(m ? m[1] : null);
+          }).catch(function () { cb(null); });
+        } catch (e) { cb(null); }
+      }
       navigator.serviceWorker.addEventListener('controllerchange', function () {
         if (updateAsked) return;
-        /* نسخة جديدة خدت السيطرة — بنسأل الطالب، مش بنعمل reload */
-        showUpdateBar();
+        /* نسخة جديدة خدت السيطرة — بنسأل الطالب بس لو النسخة اللي على السيرفر مختلفة فعلاً */
+        servedVersion(function (v) {
+          if (v && v !== VERSION) showUpdateBar();
+        });
       });
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
         try { reg.update(); } catch (e) {}
