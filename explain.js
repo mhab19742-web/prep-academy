@@ -19,8 +19,7 @@ window.EXPLAIN_FILES = {
   },
   'g2|t1|ar': {
     file: 'explain-g2-ar-t1.js',
-    ids: ['ar1', 'ar2', 'ar3', 'ar4', 'ar5', 'ar6', 'ar7', 'ar8', 'ar9', 'ar10', 'ar11', 'ar12', 'ar13',
-      'ar14', 'ar15', 'ar16', 'ar17', 'ar18', 'ar19', 'ar20', 'ar21', 'ar22', 'ar23', 'ar24', 'ar25', 'ar26']
+    ids: ['ar1', 'ar2', 'ar3', 'ar4', 'ar5', 'ar6', 'ar7', 'ar8', 'ar9', 'ar10', 'ar11', 'ar12', 'ar13', 'ar14', 'ar15']
   },
   'g2|t2|ar': {
     file: 'explain-g2-ar-t2.js',
@@ -35,8 +34,8 @@ window.EXPLAIN_FILES = {
     ids: ['t2st1', 't2st2', 't2st3', 't2st4', 't2st5', 't2st6', 't2st7', 't2st8', 't2st9', 't2st10', 't2st11']
   },
   'g1|t1|ar': {
-    file: 'explain-g1-ar-t1.js',
-    ids: ['ar1', 'ar2', 'ar3', 'ar4', 'ar5', 'ar6', 'ar7', 'ar8', 'ar9', 'ar10', 'ar11', 'ar12', 'ar13', 'ar14', 'ar15']
+    file: 'explain-g1-ar-t1a.js',
+    ids: ['ar1', 'ar2', 'ar3', 'ar4', 'ar5', 'ar6', 'ar7', 'ar8', 'ar9', 'ar10', 'ar11', 'ar12', 'ar13', 'ar14', 'ar15', 'ar16', 'ar17', 'ar18', 'ar19']
   },
   'g2|t2|sc': {
     file: 'explain-g2-sc-t2.js',
