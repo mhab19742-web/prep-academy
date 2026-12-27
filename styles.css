@@ -6,6 +6,10 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg)}
+/* منع السحب-للتحديث (pull-to-refresh) والارتداد الزايد، مع الحفاظ على السكرول العادي */
+html,body{overscroll-behavior:none}
+html{-webkit-overflow-scrolling:touch}
+
 body{
   font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Dubai",Arial,sans-serif;
   background:var(--bg); color:var(--ink); line-height:1.85; font-size:17px;
