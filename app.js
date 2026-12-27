@@ -851,7 +851,7 @@
   }
 
   /* ===== أوضاع ورقة الامتحان: تدريب / امتحان ===== */
-  var VERSION = 'v178';
+  var VERSION = 'v179';
   var paperView = 'train';
   var freshPaperEntry = false;
   var examState = { pid: null, answers: {}, texts: {}, left: 0, timer: null, submitted: false, total: 0, mcqTotal: 0, used: 0 };
