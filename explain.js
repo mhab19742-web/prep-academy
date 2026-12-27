@@ -42,8 +42,8 @@ window.EXPLAIN_FILES = {
     ids: ['en1', 'en2', 'en3', 'en4', 'en5', 'en6', 'en7', 'en8', 'en9', 'en10', 'en11', 'en12']
   },
   'g1|t1|ma': {
-    file: 'explain-g1-ma-t1.js',
-    ids: ['ma1', 'ma2', 'ma3', 'ma4', 'ma5', 'ma6', 'ma7', 'ma8', 'ma9', 'ma10']
+    file: 'explain-g1-ma-t1a.js',
+    ids: ['ma1', 'ma2', 'ma3', 'ma4', 'ma5', 'ma6', 'ma7', 'ma8', 'ma9', 'ma10', 'ma11', 'ma12', 'ma13', 'ma14', 'ma15']
   },
   'g1|t1|sc': {
     file: 'explain-g1-sc-t1a.js',
