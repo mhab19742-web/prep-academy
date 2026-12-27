@@ -1,12 +1,13 @@
-/* الشرح الكامل — أولى إعدادي · اللغة العربية · الترم الأول — ملف تحميل */
+/* الشرح الكامل — أولى إعدادي · اللغة العربية · الترم الأول — محمّل متزامن */
 window.EXPLAIN = window.EXPLAIN || {};
 (function () {
-  try {
-    ['explain-g1-ar-t1.js', 'explain-g1-ar-t1b.js'].forEach(function (f) {
-      var s = document.createElement('script');
-      s.src = f;
-      s.async = true;
-      document.head.appendChild(s);
-    });
-  } catch (e) {}
+  var files = ['explain-g1-ar-t1.js', 'explain-g1-ar-t1b.js'];
+  for (var i = 0; i < files.length; i++) {
+    try {
+      var x = new XMLHttpRequest();
+      x.open('GET', files[i], false);
+      x.send(null);
+      if (x.status >= 200 && x.status < 300) { (0, eval)(x.responseText); }
+    } catch (e) {}
+  }
 })();
