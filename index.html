@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="مهاب الجوكࢪ الاكبࢪ">
-<link rel="stylesheet" href="styles.css?v=190">
+<link rel="stylesheet" href="styles.css?v=191">
 </head>
 <body>
 <div id="app"></div>
@@ -93,7 +93,30 @@
 <script src="maext.js?v=121c"></script>
 <script src="summary.js?v=120"></script>
 <script src="gov.js?v=127"></script>
-<script src="explain.js?v=190"></script>
-<script src="app.js?v=190"></script>
+<script src="explain.js?v=191"></script>
+<script src="app.js?v=191"></script>
+<script>
+/* iOS: منع سحب الصفحة للتحديث (pull-to-refresh) من غير ما نأثر على السكرول العادي */
+(function () {
+  var sy = 0, sx = 0;
+  document.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) return;
+    sy = e.touches[0].clientY; sx = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (e.touches.length !== 1 || !e.cancelable) return;
+    var dy = e.touches[0].clientY - sy, dx = e.touches[0].clientX - sx;
+    if (dy <= Math.abs(dx)) return;
+    if ((window.pageYOffset || document.documentElement.scrollTop || 0) > 0) return;
+    var el = e.target, inBox = false;
+    while (el && el !== document.documentElement) {
+      var cs = window.getComputedStyle(el);
+      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) { inBox = true; break; }
+      el = el.parentElement;
+    }
+    if (!inBox) e.preventDefault();
+  }, { passive: false });
+})();
+</script>
 </body>
 </html>
