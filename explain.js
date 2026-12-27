@@ -38,8 +38,8 @@ window.EXPLAIN_FILES = {
     ids: ['ar1', 'ar2', 'ar3', 'ar4', 'ar5', 'ar6', 'ar7', 'ar8', 'ar9', 'ar10', 'ar11', 'ar12', 'ar13', 'ar14', 'ar15', 'ar16', 'ar17', 'ar18', 'ar19']
   },
   'g1|t1|en': {
-    file: 'explain-g1-en-t1.js',
-    ids: ['en1', 'en2', 'en3', 'en4', 'en5', 'en6']
+    file: 'explain-g1-en-t1a.js',
+    ids: ['en1', 'en2', 'en3', 'en4', 'en5', 'en6', 'en7', 'en8', 'en9', 'en10', 'en11', 'en12']
   },
   'g2|t2|sc': {
     file: 'explain-g2-sc-t2.js',
