@@ -41,6 +41,10 @@ window.EXPLAIN_FILES = {
     file: 'explain-g1-en-t1a.js',
     ids: ['en1', 'en2', 'en3', 'en4', 'en5', 'en6', 'en7', 'en8', 'en9', 'en10', 'en11', 'en12']
   },
+  'g1|t1|sc': {
+    file: 'explain-g1-sc-t1.js',
+    ids: ['sc1', 'sc2', 'sc3', 'sc4', 'sc5', 'sc6']
+  },
   'g1|t1|st': {
     file: 'explain-g1-st-t1a.js',
     ids: ['st1', 'st2', 'st3', 'st4', 'st5', 'st6', 'st7', 'st8', 'st9', 'st10', 'st11']
