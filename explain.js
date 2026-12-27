@@ -38,7 +38,7 @@ window.EXPLAIN_FILES = {
     ids: ['ar1', 'ar2', 'ar3', 'ar4', 'ar5', 'ar6', 'ar7', 'ar8', 'ar9', 'ar10', 'ar11', 'ar12', 'ar13', 'ar14', 'ar15', 'ar16', 'ar17', 'ar18', 'ar19']
   },
   'g1|t2|ar': {
-    file: 'explain-g1-ar-t2.js',
+    file: 'explain-g1-ar-t2a.js',
     ids: ['t2ar1', 't2ar2', 't2ar3', 't2ar4', 't2ar5', 't2ar6', 't2ar7', 't2ar8', 't2ar9', 't2ar10', 't2ar11', 't2ar12', 't2ar13', 't2ar14', 't2ar15']
   },
   'g1|t1|en': {
