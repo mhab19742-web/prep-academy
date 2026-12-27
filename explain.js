@@ -39,7 +39,7 @@ window.EXPLAIN_FILES = {
   },
   'g1|t2|sc': {
     file: 'explain-g1-sc-t2.js',
-    ids: ['t2sc1', 't2sc2', 't2sc3', 't2sc4', 't2sc5']
+    ids: ['t2sc1', 't2sc2', 't2sc3', 't2sc4', 't2sc5', 't2sc6', 't2sc7', 't2sc8', 't2sc9']
   },
   'g1|t2|st': {
     file: 'explain-g1-st-t2.js',
