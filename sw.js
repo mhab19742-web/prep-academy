@@ -1,4 +1,4 @@
-const CACHE = 'mzakra-prep-v195';
+const CACHE = 'mzakra-prep-v196';
 // كل ملفات التطبيق: الصفحة، الأنماط، كل بيانات الدروس والامتحانات، وكل ملفات الشرح.
 // الصوت وصور الوزارة بتتخزن أول مرة تتفتح فيها أونلاين (مش جزء من التثبيت).
 const ASSETS = [
@@ -6,7 +6,6 @@ const ASSETS = [
   './index.html',
   './styles.css',
   './manifest.webmanifest',
-  './icon-192.png',
   './icon-512.png',
   './icon-red-192.png',
   './icon-red-512.png',
