@@ -144,6 +144,92 @@
       { q: 'الانتخاب الطبيعي أساس فكرة التطور اللي طرحها:', o: ['داروين', 'مندل', 'نيوتن', 'باستير'], a: 0, why: 'داروين ربط بقاء الأكثر تكيّفًا بتغيّر الأنواع عبر الأجيال.' },
       { q: 'الضغط البيئي اللي بيدفع الانتخاب الطبيعي:', o: ['الغذاء والمفترسات والمناخ والأمراض', 'تدخل الإنسان', 'الطفرات الصناعية', 'التطعيم فقط'], a: 0, why: 'دي العوامل اللي بتخلي صفة معينة مفيدة أو ضارة.' },
       { q: 'الإفراط في الانتخاب الصناعي بيقلل:', o: ['التنوع الوراثي', 'الإنتاج', 'عدد الأفراد', 'سرعة النمو'], a: 0, why: 'لما الإنسان يختار صفة واحدة باستمرار، باقي الصفات بتضيق.' }
+    ],
+
+    /* ===== English تالتة إعدادي — الترم الأول ===== */
+
+    /* en1 — Personal Identity */
+    'g3|t1|en|en1': [
+      { q: '«confidence» تعني:', o: ['الثقة بالنفس', 'الخوف', 'الغرور', 'الضعف'], a: 0, why: 'confidence = ثقة، والغرور حاجة تانية (arrogance).' },
+      { q: 'الصواب: You should believe ...... yourself.', o: ['in', 'on', 'at', 'for'], a: 0, why: 'التعبير الثابت هو believe in yourself.' },
+      { q: '«set a goal» تعني:', o: ['يحدد هدفًا', 'يحقق حلمًا', 'ينسى خطة', 'يغيّر رأيًا'], a: 0, why: 'set a goal = يحدد هدف، والتحقيق بعده خطوة تانية.' }
+    ],
+
+    /* en2 — Present Perfect & Passive */
+    'g3|t1|en|en2': [
+      { q: 'They ...... here for two hours.', o: ['have been', 'are', 'were', 'be'], a: 0, why: 'for + مدة ⇒ مضارع تام: have/has + been.' },
+      { q: 'بنستخدم «since» مع:', o: ['نقطة بداية محددة', 'مدة زمنية', 'فعل في المستقبل', 'عدد مرات'], a: 0, why: 'since 2018 نقطة بداية، و for مع المدة (for two hours).' },
+      { q: 'The letters ...... yesterday.', o: ['were sent', 'sent', 'are sent', 'have sent'], a: 0, why: 'مجهول في الماضي: was/were + V3، و yesterday بتحدد الزمن.' }
+    ],
+
+    /* en3 — Communication */
+    'g3|t1|en|en3': [
+      { q: '«keep in touch» تعني:', o: ['يبقى على تواصل', 'يسافر بعيد', 'يقطع الكلام', 'يتخاصم'], a: 0, why: 'keep in touch = يفضل متواصل مع حد.' },
+      { q: 'الصواب: We talked things ...... .', o: ['over', 'about', 'on', 'for'], a: 0, why: 'التعبير هو talk things over = يناقش الموضوع بهدوء.' },
+      { q: '«resolve» تعني:', o: ['يحل', 'يزوّد', 'يخفي', 'يكرر'], a: 0, why: 'resolve a problem = يحل المشكلة.' }
+    ],
+
+    /* en4 — Third Conditional */
+    'g3|t1|en|en4': [
+      { q: 'If they had left earlier, they ...... the train.', o: ['would have caught', 'will catch', 'would catch', 'caught'], a: 0, why: 'النوع التالت: If + had V3, would have + V3.' },
+      { q: 'Third conditional بيتكلم عن:', o: ['ماضٍ مستحيل التغيير', 'مستقبل محتمل', 'حاضر مستمر', 'أمر مباشر'], a: 0, why: 'الحاجة اللي فاتت ومش هتتغير، فبنعبّر عنها بـ would have.' },
+      { q: 'الصواب: If I ...... harder, I would have passed.', o: ['had studied', 'studied', 'study', 'would study'], a: 0, why: 'الشرط في النوع التالت بـ had + V3، ومفيش would بعد if.' }
+    ],
+
+    /* en5 — Artificial Intelligence */
+    'g3|t1|en|en5': [
+      { q: '«rely on» تعني:', o: ['يعتمد على', 'يستغنى عن', 'يشتري', 'يرفض'], a: 0, why: 'rely on = depend on = يعتمد على.' },
+      { q: '«customized» تعني:', o: ['مخصص', 'عام', 'قديم', 'ممنوع'], a: 0, why: 'customized = معمول على مقاس المستخدم.' },
+      { q: 'حسب الدرس، الذكاء الاصطناعي:', o: ['أداة تساعد ومش بديل عن الإنسان', 'بديل كامل للإنسان', 'أداة بلا مخاطر', 'مش مفيد في التعليم'], a: 0, why: 'الدرس بيقول إنه أداة، وليه مخاطر زي الخصوصية والوظائف.' }
+    ],
+
+    /* en6 — Future Simple Passive */
+    'g3|t1|en|en6': [
+      { q: 'The results ...... tomorrow.', o: ['will be published', 'will publish', 'are publish', 'published'], a: 0, why: 'مستقبل مجهول: will be + V3.' },
+      { q: 'The meeting ...... cancelled. (نفي)', o: ["won't be", "won't", "doesn't be", 'not be'], a: 0, why: 'النفي في المستقبل المجهول: won\'t be + V3.' },
+      { q: 'The report ...... by the team.', o: ['will be written', 'will write', 'will been written', 'is written'], a: 0, why: 'المجهول + by + الفاعل: will be + V3.' }
+    ],
+
+    /* en7 — Screen Time */
+    'g3|t1|en|en7': [
+      { q: '«balance» تعني:', o: ['توازن', 'إفراط', 'سرعة', 'ضجيج'], a: 0, why: 'balance = التوازن بين الشاشة وغيرها.' },
+      { q: 'الصواب: I spend an hour ...... books.', o: ['reading', 'read', 'to read', 'reads'], a: 0, why: 'spend time + v-ing.' },
+      { q: '«stay focused» تعني:', o: ['يفضل مركّز', 'يفضل نايم', 'يغيّر الموضوع', 'يستعجل'], a: 0, why: 'focused = مركّز، وعكسها distracted.' }
+    ],
+
+    /* en8 — Modals & Connectors */
+    'g3|t1|en|en8': [
+      { q: 'You ...... wear a seatbelt. It is the law.', o: ['must', 'might', 'could', 'would'], a: 0, why: 'إلزام قانوني ⇒ must.' },
+      { q: '...... the rain, we went out.', o: ['Despite', 'Although', 'However', 'Because'], a: 0, why: 'despite + اسم، و although + جملة كاملة.' },
+      { q: 'You ...... finish it today; tomorrow is fine.', o: ["don't have to", "mustn't", "can't", "shouldn't"], a: 0, why: 'مفيش إلزام ⇒ don\'t have to، مش mustn\'t (اللي معناها ممنوع).' }
+    ],
+
+    /* en9 — Design Thinking */
+    'g3|t1|en|en9': [
+      { q: '«brainstorm» تعني:', o: ['عصف ذهني', 'اختبار', 'تصميم نهائي', 'تسويق'], a: 0, why: 'brainstorm = تجميع أفكار كتير بسرعة قبل الفلترة.' },
+      { q: 'أول مرحلة في التفكير التصميمي:', o: ['التعاطف', 'الاختبار', 'النموذج الأولي', 'التحسين'], a: 0, why: 'الترتيب: تعاطف ← تحديد ← أفكار ← نموذج ← اختبار ← تحسين.' },
+      { q: '«think outside the box» تعني:', o: ['يفكر بطريقة جديدة', 'يفكر في صندوق', 'يقلد غيره', 'يستسلم'], a: 0, why: 'تعبير معناه الخروج عن التفكير المعتاد.' }
+    ],
+
+    /* en10 — Sequence Connectors & Imperatives */
+    'g3|t1|en|en10': [
+      { q: '......, write the first draft.', o: ['First', 'Firstly', 'At first', 'The first'], a: 0, why: 'روابط الترتيب في الخطوات: First, Next, Then, After that, Finally.' },
+      { q: '...... forget your book.', o: ["Don't", 'Not', 'No', "Don't to"], a: 0, why: 'النفي في الأمر: Don\'t + مصدر بدون to.' },
+      { q: '«After that» معناها:', o: ['بعد كده', 'قبل كده', 'في النهاية', 'في الأول'], a: 0, why: 'ترتيب: First ← Next ← Then ← After that ← Finally.' }
+    ],
+
+    /* en11 — Stories */
+    'g3|t1|en|en11': [
+      { q: '«plot» تعني:', o: ['أحداث القصة', 'مغزى القصة', 'بطل القصة', 'غلاف الكتاب'], a: 0, why: 'plot = حبكة وأحداث، و moral = المغزى.' },
+      { q: '«conflict» تعني:', o: ['صراع', 'تعاطف', 'نهاية', 'شخصية'], a: 0, why: 'conflict = الصراع اللي بتحرك الأحداث.' },
+      { q: 'القصص بتنمّي عند القارئ:', o: ['التعاطف', 'النسيان', 'الخوف', 'الغضب'], a: 0, why: 'empathy: القارئ يعيش وجهة نظر حد تاني.' }
+    ],
+
+    /* en12 — Reported Speech */
+    'g3|t1|en|en12': [
+      { q: '«I am tired» ← He said he ...... tired.', o: ['was', 'is', 'be', 'were'], a: 0, why: 'في الكلام المنقول الزمن بيرجع خطوة: am ⇒ was.' },
+      { q: 'The teacher told us ...... quiet.', o: ['to be', 'be', 'being', 'that be'], a: 0, why: 'الأوامر: told + شخص + to + مصدر.' },
+      { q: '«now» في الكلام المنقول بتتحول إلى:', o: ['then', 'here', 'today', 'this'], a: 0, why: 'الظروف بتتغير: now ⇒ then، today ⇒ that day.' }
     ]
 
   };
