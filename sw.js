@@ -1,4 +1,4 @@
-const CACHE = 'mzakra-prep-v193';
+const CACHE = 'mzakra-prep-v194';
 // كل ملفات التطبيق: الصفحة، الأنماط، كل بيانات الدروس والامتحانات، وكل ملفات الشرح.
 // الصوت وصور الوزارة بتتخزن أول مرة تتفتح فيها أونلاين (مش جزء من التثبيت).
 const ASSETS = [
@@ -135,6 +135,87 @@ const ASSETS = [
   './units.js'
 ];
 
+// ملفات الصوت وصور امتحانات الوزارة: بتتنزّل في الخلفية بعد التثبيت،
+// عشان التثبيت مايبقاش طويل، ولو النت قطع مايضيّعش التطبيق نفسه.
+const EXTRAS = [
+  './audio/g1-t1-ar-ar1.b64.1',
+  './audio/g1-t1-ar-ar1.b64.2',
+  './audio/g1-t1-ar-ar1.b64.3',
+  './audio/g1-t1-ar-ar1.b64.4',
+  './audio/g1-t1-ar-ar1.b64.5',
+  './audio/g1-t2-ar-t2ar1.b64.1',
+  './audio/g1-t2-ar-t2ar1.b64.2',
+  './audio/g1-t2-ar-t2ar10.b64.1',
+  './audio/g1-t2-ar-t2ar10.b64.2',
+  './audio/g1-t2-ar-t2ar6.b64.1',
+  './audio/g1-t2-ar-t2ar6.b64.2',
+  './audio/g2-t1-ar-ar1.b64.1',
+  './audio/g2-t1-ar-ar1.b64.2',
+  './audio/g2-t1-ar-ar1.b64.3',
+  './audio/g2-t1-ar-ar1.b64.4',
+  './audio/g2-t1-ar-ar10.b64.1',
+  './audio/g2-t1-ar-ar10.b64.2',
+  './audio/g2-t1-ar-ar10.b64.3',
+  './audio/g2-t1-ar-ar14.b64.1',
+  './audio/g2-t1-ar-ar14.b64.2',
+  './audio/g2-t1-ar-ar14.b64.3',
+  './audio/g2-t2-ar-t2ar1.b64.1',
+  './audio/g2-t2-ar-t2ar1.b64.2',
+  './audio/g2-t2-ar-t2ar5.b64.1',
+  './audio/g3-t1-ar-ar1.b64.1',
+  './audio/g3-t1-ar-ar1.b64.2',
+  './audio/g3-t1-ar-ar1.b64.3',
+  './audio/g3-t1-ar-ar10.b64.1',
+  './audio/g3-t1-ar-ar10.b64.2',
+  './audio/g3-t1-ar-ar19.b64.1',
+  './audio/g3-t1-ar-ar19.b64.2',
+  './moe/g1-en-m1-p-1.b64',
+  './moe/g1-en-m2-p-1.b64',
+  './moe/g1-en-m3-p-1.b64',
+  './moe/g1-m1-p-1.b64',
+  './moe/g1-m1-p-2.b64',
+  './moe/g1-m1-p-3.b64',
+  './moe/g1-m2-p-1.b64',
+  './moe/g1-m2-p-2.b64',
+  './moe/g1-m2-p-3.b64',
+  './moe/g1-m3-p-1.b64',
+  './moe/g1-m3-p-2.b64',
+  './moe/g1-m3-p-3.b64',
+  './moe/g2-en-m1-p-1.b64',
+  './moe/g2-en-m1-p-2.b64',
+  './moe/g2-en-m2-p-1.b64',
+  './moe/g2-en-m2-p-2.b64',
+  './moe/g2-en-m3-p-1.b64',
+  './moe/g2-en-m3-p-2.b64',
+  './moe/g2-m1-p-1.b64',
+  './moe/g2-m1-p-2.b64',
+  './moe/g2-m1-p-3.b64',
+  './moe/g2-m2-p-1.b64',
+  './moe/g2-m2-p-2.b64',
+  './moe/g2-m2-p-3.b64',
+  './moe/g2-m3-p-1.b64',
+  './moe/g2-m3-p-2.b64',
+  './moe/g2-m3-p-3.b64'
+];
+
+function warmExtras() {
+  return caches.open(CACHE).then(function (c) {
+    var i = 0, batch = 8;
+    function next() {
+      if (i >= EXTRAS.length) return Promise.resolve();
+      var slice = EXTRAS.slice(i, i + batch);
+      i += batch;
+      return Promise.all(slice.map(function (u) {
+        return c.match(u, { ignoreSearch: true }).then(function (hit) {
+          if (hit) return null;
+          return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
+        });
+      })).then(next);
+    }
+    return next();
+  });
+}
+
 function precache() {
   return caches.open(CACHE).then(function (c) {
     var batch = 12, i = 0;
@@ -159,7 +240,8 @@ self.addEventListener('activate', function (e) {
     .then(function (ks) {
       return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
     })
-    .then(function () { return self.clients.claim(); }));
+    .then(function () { return self.clients.claim(); })
+    .then(function () { return warmExtras(); }));
 });
 
 self.addEventListener('message', function (e) {
