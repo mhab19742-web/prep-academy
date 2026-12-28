@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b91c1c">
+<title>تقرير ولي الأمر — مهاب الجوكࢪ الاكبࢪ</title>
+<style>
+  :root{--bg:#0d0d10;--card:#17171c;--card2:#1f1f26;--line:#2a2a33;--tx:#f4f4f5;--mut:#a1a1aa;--red:#e11d48;--red2:#b91c1c;--ok:#22c55e;--warn:#eab308;--bad:#ef4444;--blue:#60a5fa}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Kufi Arabic",sans-serif;line-height:1.6}
+  header{background:linear-gradient(160deg,#7f1d1d,#b91c1c 55%,#e11d48);padding:22px 16px 18px;border-radius:0 0 22px 22px}
+  header h1{margin:0;font-size:19px}
+  header p{margin:6px 0 0;font-size:13px;color:#ffe4e6}
+  main{padding:14px 14px 40px;max-width:640px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+  .card h2{margin:0 0 8px;font-size:16px}
+  .mut{color:var(--mut);font-size:13px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  input{flex:1;min-width:150px;background:#0f0f13;border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:12px;font-size:16px;font-family:inherit;letter-spacing:1px;text-align:center}
+  button{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-family:inherit;font-weight:600}
+  button.ghost{background:#26262e;color:var(--tx)}
+  button:disabled{opacity:.55}
+  .note{font-size:12.5px;color:var(--mut);margin-top:10px}
+  .note.err{color:#fca5a5}
+  .note.ok{color:#86efac}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:6px}
+  .kpi{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .kpi b{display:block;font-size:20px;line-height:1.2}
+  .kpi span{font-size:12px;color:var(--mut)}
+  .sub{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .sub:last-child{border-bottom:0}
+  .sub .nm{font-size:14.5px;font-weight:600}
+  .sub .dt{font-size:12px;color:var(--mut);margin-top:2px}
+  .pill{font-size:12px;padding:4px 10px;border-radius:999px;white-space:nowrap;font-weight:600}
+  .bar{height:6px;background:#26262e;border-radius:99px;overflow:hidden;margin-top:7px}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .res{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .res:last-child{border-bottom:0}
+  .res .sc{font-weight:700;white-space:nowrap}
+  footer{text-align:center;color:var(--mut);font-size:12px;padding:0 20px 30px}
+  .hide{display:none!important}
+  .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  @media print{body{background:#fff;color:#111}header{background:#b91c1c!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.card{background:#fff;border-color:#ddd}.kpi{background:#f6f6f6;border-color:#ddd}button{display:none!important}footer{color:#666}.mut{color:#555}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📊 تقرير ولي الأمر</h1>
+  <p>مهاب الجوكࢪ الاكبࢪ — مذاكرة إعدادي</p>
+</header>
+<main>
+
+  <div class="card" id="entry">
+    <h2>كود الطالب</h2>
+    <div class="mut">اكتب الكود اللي الطالب شافه في «حسابي» جوه التطبيق (شكله ٤ حروف وكذا رقم). بعد كده الصفحة دي هتفتح لوحدها على طول.</div>
+    <div class="row" style="margin-top:10px">
+      <input id="code" inputmode="text" autocapitalize="characters" placeholder="XXXX-XXXX-XX">
+      <button id="go">اعرض</button>
+    </div>
+    <div class="note" id="entrynote">بياناتك بتتقرأ من آخر مرة الطالب فتح التطبيق والنت شغال. مش محتاج تبعت حاجة كل مرة.</div>
+  </div>
+
+  <div id="out" class="hide"></div>
+
+</main>
+<footer>الصفحة دي بتقرأ بس — مش بتعدّل أي حاجة في تقدم الطالب.</footer>
+
+<script>
+(function () {
+  var API = 'https://joker-worker.mohabjoker14.workers.dev';
+  var HDR = { 'Content-Type': 'application/json', 'x-joker-client': 'prep-academy-2026' };
+  var KCODE = 'prep-parent-code';
+  var KCACHE = 'prep-parent-cache';
+  var KNICK = 'prep-parent-nick';
+
+  var GRADES = { g1: 'أولى إعدادي', g2: 'تانية إعدادي', g3: 'تالتة إعدادي' };
+  var SUBJ = { ar: 'اللغة العربية', en: 'English', st: 'الدراسات الاجتماعية', sc: 'العلوم', ma: 'الرياضيات' };
+  var TERM = { t1: 'الترم الأول', t2: 'الترم الثاني' };
+  /* عدد دروس كل مادة في كل صف وترم — من محتوى التطبيق */
+  var LESSONS = {
+    g1: { t1: { ar: 19, en: 12, st: 11, sc: 12, ma: 16 }, t2: { ar: 17, en: 12, st: 11, sc: 9, ma: 14 } },
+    g2: { t1: { ar: 26, en: 12, st: 11, sc: 11, ma: 17 }, t2: { ar: 13, en: 12, st: 11, sc: 9, ma: 15 } },
+    g3: { t1: { ar: 26, en: 12, st: 12, sc: 9, ma: 11 }, t2: { ar: 12, en: 12, st: 13, sc: 7, ma: 20 } }
+  };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function ls(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+  function lset(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function normCode(raw) {
+    var v = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.length === 10) return v.slice(0, 4) + '-' + v.slice(4, 8) + '-' + v.slice(8);
+    return v;
+  }
+  function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function fmtDate(ts) {
+    if (!ts) return 'لسه';
+    try {
+      var d = new Date(ts), h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+      var ap = h < 12 ? 'ص' : 'م'; h = h % 12; if (!h) h = 12;
+      return arNum(d.getDate()) + '/' + arNum(d.getMonth() + 1) + ' · ' + arNum(h) + ':' + arNum(m) + ' ' + ap;
+    } catch (e) { return 'لسه'; }
+  }
+  function num(v) { return '<span class="num">' + esc(v) + '</span>'; }
+  function level(p) {
+    if (p === null || p === undefined) return { label: 'لسه مفيش نتايج', color: '#a1a1aa' };
+    if (p >= 85) return { label: 'ممتاز', color: '#22c55e' };
+    if (p >= 70) return { label: 'جيد جدًا', color: '#84cc16' };
+    if (p >= 50) return { label: 'جيد', color: '#eab308' };
+    return { label: 'محتاج دعم', color: '#ef4444' };
+  }
+
+  /* كود النقل MZK1 (لينك أو نص) — بيشتغل من غير سيرفر خالص */
+  function decodeTransfer(raw) {
+    var m = String(raw || '').trim().match(/MZK1\.([A-Za-z0-9\-_]+)/);
+    if (!m) return null;
+    try {
+      var s = m[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      var obj = JSON.parse(decodeURIComponent(escape(atob(s))));
+      return (obj && obj.r) ? obj : null;
+    } catch (e) { return null; }
+  }
+
+  /* ====== تقرير من الـpack ====== */
+  function buildReport(pack) {
+    var res = (pack.r || []).map(function (a) {
+      return { ts: a[0] || 0, kind: a[1] || '', g: a[2] || '', s: a[3] || '', t: a[4] || '', pid: a[5] || '', score: a[6] || 0, total: a[7] || 0, title: a[8] || '', used: a[9] || 0 };
+    }).sort(function (x, y) { return x.ts - y.ts; });
+    var done = pack.d || [], days = pack.y || [];
+    var doneByKey = {};
+    done.forEach(function (k) { doneByKey[k] = 1; });
+
+    var per = {};
+    res.forEach(function (r) {
+      if (!r.s || r.s === 'full' || r.s === 'drill' || r.s === 'sync') return;
+      if (!r.total) return;
+      var k = r.g + '|' + r.s + '|' + r.t;
+      per[k] = per[k] || { g: r.g, s: r.s, t: r.t, scores: [], best: null, last: 0, count: 0 };
+      var p = Math.round(r.score / r.total * 100);
+      per[k].scores.push(p);
+      if (per[k].best === null || p > per[k].best) per[k].best = p;
+      per[k].count++;
+      if (r.ts > per[k].last) per[k].last = r.ts;
+    });
+    var rows = Object.keys(per).map(function (k) {
+      var x = per[k];
+      var sum = x.scores.reduce(function (a, b) { return a + b; }, 0);
+      x.avg = x.scores.length ? Math.round(sum / x.scores.length) : null;
+      x.level = level(x.avg);
+      x.totalLessons = (LESSONS[x.g] && LESSONS[x.g][x.t] && LESSONS[x.g][x.t][x.s]) || 0;
+      x.doneLessons = 0;
+      if (x.totalLessons) {
+        var ids = lessonIds(x.g, x.s, x.t);
+        ids.forEach(function (id) { if (doneByKey[x.g + '/' + x.s + '/' + id]) x.doneLessons++; });
+      }
+      return x;
+    }).sort(function (a, b) { return (b.avg || 0) - (a.avg || 0); });
+
+    var graded = res.filter(function (r) { return r.total > 0 && r.s !== 'full' && r.s !== 'drill' && r.s !== 'sync'; });
+    var sum = 0; graded.forEach(function (r) { sum += Math.round(r.score / r.total * 100); });
+    var overall = graded.length ? Math.round(sum / graded.length) : null;
+
+    var lastTs = 0;
+    res.forEach(function (r) { if (r.ts > lastTs) lastTs = r.ts; });
+    days.forEach(function (k) { var t = new Date(k + 'T00:00:00').getTime(); if (t > lastTs) lastTs = t; });
+
+    var activeDays = 0, now = Date.now();
+    days.forEach(function (k) { var t = new Date(k + 'T00:00:00').getTime(); if (now - t < 14 * 86400000) activeDays++; });
+
+    /* سلسلة أيام متصلة */
+    var streak = 0, cur = new Date();
+    for (var i = 0; i < 400; i++) {
+      var key = cur.getFullYear() + '-' + String(cur.getMonth() + 1).padStart(2, '0') + '-' + String(cur.getDate()).padStart(2, '0');
+      if (days.indexOf(key) >= 0) { streak++; cur.setDate(cur.getDate() - 1); }
+      else if (i === 0) { cur.setDate(cur.getDate() - 1); }
+      else break;
+    }
+
+    return {
+      overall: overall,
+      exams: res.filter(function (r) { return r.kind === 'exam'; }).length,
+      quizzes: res.filter(function (r) { return r.kind === 'quiz'; }).length,
+      drills: res.filter(function (r) { return r.kind === 'drill'; }).length,
+      studied: done.length,
+      activeDays: activeDays,
+      streak: streak,
+      lastTs: lastTs,
+      rows: rows,
+      recent: res.slice(-8).reverse()
+    };
+  }
+
+  /* أرقام الدروس — نفس ترتيب معرّفات التطبيق: ar1..arN / t2ar1..t2arN */
+  function lessonIds(g, s, t) {
+    var n = (LESSONS[g] && LESSONS[g][t] && LESSONS[g][t][s]) || 0, out = [], i;
+    for (i = 1; i <= n; i++) out.push((t === 't2' ? 't2' : '') + s + i);
+    return out;
+  }
+
+  function render(rep, nick, meta) {
+    var out = document.getElementById('out');
+    var lv = level(rep.overall);
+    var html = '';
+
+    html += '<div class="card"><div class="row" style="justify-content:space-between">' +
+      '<div><h2 style="margin:0">' + (nick ? esc(nick) : 'الطالب') + '</h2>' +
+      '<div class="mut">' + (currentCode ? 'كود ' + num(currentCode) + ' · ' : '') + 'آخر تحديث: ' + num(fmtDate(rep.lastTs)) + (meta && meta.cached ? ' · نسخة محفوظة' : '') + '</div></div>' +
+      '<span class="pill" style="background:' + lv.color + '22;color:' + lv.color + '">' + lv.label + (rep.overall === null ? '' : ' · ' + arNum(rep.overall) + '٪') + '</span>' +
+      '</div>' +
+      '<div class="grid">' +
+        '<div class="kpi"><b>' + arNum(rep.studied) + '</b><span>درس اتذاكر</span></div>' +
+        '<div class="kpi"><b>' + arNum(rep.exams) + '</b><span>امتحان</span></div>' +
+        '<div class="kpi"><b>' + arNum(rep.quizzes) + '</b><span>كويز</span></div>' +
+        '<div class="kpi"><b>' + arNum(rep.activeDays) + '</b><span>يوم نشاط (١٤ يوم)</span></div>' +
+        '<div class="kpi"><b>' + arNum(rep.streak) + '</b><span>أيام متصلة</span></div>' +
+      '</div>' +
+      '<div class="row" style="margin-top:12px"><button class="ghost" id="refresh">حدّث</button><button class="ghost" id="chg">تغيير الكود</button><button class="ghost" id="prt">اطبع / احفظ PDF</button></div>' +
+      '<div class="note" id="rnote"></div></div>';
+
+    if (!rep.rows.length) {
+      html += '<div class="card"><h2>مفيش نتايج لسه</h2><div class="mut">الطالب لسه ماعملش كويزات ولا امتحانات، أو التطبيق مزامنش من آخر مرة. لو عنده نتايج على موبايله، يفتح التطبيق والنت شغال وينتظر ثانية.</div></div>';
+    } else {
+      html += '<div class="card"><h2>المواد</h2>';
+      rep.rows.forEach(function (x) {
+        var pct = x.totalLessons ? Math.round(x.doneLessons / x.totalLessons * 100) : 0;
+        html += '<div class="sub"><div style="flex:1;min-width:0">' +
+          '<div class="nm">' + esc(SUBJ[x.s] || x.s) + ' · ' + esc(GRADES[x.g] || x.g) + '</div>' +
+          '<div class="dt">' + esc(TERM[x.t] || x.t) + ' · دروس ' + arNum(x.doneLessons) + ' من ' + arNum(x.totalLessons) +
+            (x.best === null ? '' : ' · أحسن ' + arNum(x.best) + '٪') + ' · آخر نشاط ' + num(fmtDate(x.last)) + '</div>' +
+          '<div class="bar"><i style="width:' + pct + '%;background:' + x.level.color + '"></i></div>' +
+          '</div><span class="pill" style="background:' + x.level.color + '22;color:' + x.level.color + '">' +
+          (x.avg === null ? x.level.label : arNum(x.avg) + '%') + '</span></div>';
+      });
+      html += '</div>';
+    }
+
+    if (rep.recent.length) {
+      html += '<div class="card"><h2>آخر النتايج</h2>';
+      rep.recent.forEach(function (r) {
+        var p = r.total ? Math.round(r.score / r.total * 100) : 0;
+        var c = level(p).color;
+        html += '<div class="res"><div style="flex:1;min-width:0">' + esc(r.title || r.pid || '') +
+          '<div class="mut">' + esc(SUBJ[r.s] || r.s) + ' · ' + num(fmtDate(r.ts)) + '</div></div>' +
+          '<span class="sc num" style="color:' + c + '">' + arNum(r.score) + '/' + arNum(r.total) + '</span></div>';
+      });
+      html += '</div>';
+    }
+
+    html += '<div class="note" style="padding:0 4px 10px">التقرير مبني على اللي الطالب مزامنه من التطبيق. لو الأرقام قديمة، خليه يفتح التطبيق والنت شغال.</div>';
+    out.innerHTML = html;
+    out.classList.remove('hide');
+    document.getElementById('entry').classList.add('hide');
+
+    var rf = document.getElementById('refresh');
+    if (rf) rf.onclick = function () { load(currentCode, true); };
+    var pr = document.getElementById('prt');
+    if (pr) pr.onclick = function () { window.print(); };
+    var ch = document.getElementById('chg');
+    if (ch) ch.onclick = function () {
+      document.getElementById('entry').classList.remove('hide');
+      out.classList.add('hide');
+    };
+  }
+
+  var currentCode = null;
+  function note(txt, cls) {
+    var n = document.getElementById('entrynote');
+    if (!n) return;
+    n.className = 'note' + (cls ? ' ' + cls : '');
+    n.textContent = txt;
+  }
+
+  function load(rawCode, isRefresh) {
+    var input = String(rawCode || '').trim();
+    /* ١) كود نقل MZK1 — من غير سيرفر */
+    var transfer = decodeTransfer(input);
+    if (transfer) {
+      currentCode = '';
+      var rep = buildReport(transfer);
+      render(rep, ls(KNICK, ''), { cached: false });
+      return;
+    }
+    /* ٢) كود حساب — بنقرأ من السيرفر */
+    var code = normCode(input);
+    if (code.replace(/-/g, '').length < 8) {
+      note('الكود قصير — انسخه كله زي ما هو من صفحة «حسابي» في التطبيق.', 'err');
+      return;
+    }
+    currentCode = code;
+    var btn = document.getElementById('go');
+    if (btn) { btn.disabled = true; btn.textContent = 'بيجيب…'; }
+    note('بجيب آخر تقدم…');
+    fetch(API + '/acc/get', { method: 'POST', headers: HDR, body: JSON.stringify({ code: code }) })
+      .then(function (r) { return r.json().then(function (d) { d.__s = r.status; return d; }); })
+      .then(function (d) {
+        if (btn) { btn.disabled = false; btn.textContent = 'اعرض'; }
+        if (!d || d.error || !d.pack) {
+          var cached = ls(KCACHE, '');
+          if (cached) {
+            try {
+              var c = JSON.parse(cached);
+              if (c.code === code) {
+                render(buildReport(c.pack), ls(KNICK, ''), { cached: true });
+                note('مش قادر أوصل للسيرفر دلوقتي — دي آخر نسخة محفوظة.', 'err');
+                return;
+              }
+            } catch (e) {}
+          }
+          note(d && d.error === 'not_found' ? 'الكود مش موجود. راجع الحروف والأرقام (الكود مفيهوش 0 ولا 1 ولا O ولا I).' : 'مش قادر أجيب البيانات — جرّب تاني بعد شوية.', 'err');
+          return;
+        }
+        lset(KCODE, code);
+        lset(KCACHE, JSON.stringify({ code: code, pack: d.pack, at: Date.now() }));
+        note('اتحدّث ✅', 'ok');
+        render(buildReport(d.pack), ls(KNICK, ''), { cached: false });
+      })
+      .catch(function () {
+        if (btn) { btn.disabled = false; btn.textContent = 'اعرض'; }
+        var cached = ls(KCACHE, '');
+        if (cached) {
+          try {
+            var c = JSON.parse(cached);
+            if (!code || c.code === code) {
+              render(buildReport(c.pack), ls(KNICK, ''), { cached: true });
+              note('مفيش نت دلوقتي — دي آخر نسخة محفوظة.', 'err');
+              return;
+            }
+          } catch (e) {}
+        }
+        note('مفيش نت — افتح الصفحة تاني لما النت يرجع.', 'err');
+      });
+  }
+
+  /* أول فتح */
+  var saved = ls(KCODE, '');
+  if (saved) {
+    document.getElementById('code').value = saved;
+    load(saved, false);
+  }
+  document.getElementById('go').onclick = function () { load(document.getElementById('code').value, true); };
+  document.getElementById('code').addEventListener('keydown', function (e) { if (e.key === 'Enter') load(this.value, true); });
+  /* لينك جاهز: parent.html?c=CODE */
+  try {
+    var q = new URLSearchParams(location.search).get('c');
+    if (q) { document.getElementById('code').value = q; load(q, false); }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
