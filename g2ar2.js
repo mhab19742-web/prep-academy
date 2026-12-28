@@ -247,7 +247,7 @@ window.DATA.g2.subjects.ar.lessons = (window.DATA.g2.subjects.ar.lessons || []).
   ],
   "quiz": [
    {
-    "q": "الكتابة الصحيحة:",
+    "q": "أي كتابة صحيحة لاسم ينتهي بتاء مربوطة؟",
     "o": [
      "مدرست",
      "مدرسة",
@@ -258,7 +258,7 @@ window.DATA.g2.subjects.ar.lessons = (window.DATA.g2.subjects.ar.lessons || []).
     "why": "اسم ينتهي بتاء مربوطة."
    },
    {
-    "q": "الكتابة الصحيحة:",
+    "q": "أي كتابة صحيحة لاسم ينتهي بتاء مفتوحة؟",
     "o": [
      "بيتة",
      "بيت",
