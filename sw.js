@@ -1,4 +1,4 @@
-const CACHE = 'mzakra-prep-v194';
+const CACHE = 'mzakra-prep-v195';
 // كل ملفات التطبيق: الصفحة، الأنماط، كل بيانات الدروس والامتحانات، وكل ملفات الشرح.
 // الصوت وصور الوزارة بتتخزن أول مرة تتفتح فيها أونلاين (مش جزء من التثبيت).
 const ASSETS = [
@@ -312,6 +312,14 @@ self.addEventListener('fetch', function (e) {
         clearTimeout(timer);
         useCache();
       });
+    }));
+    return;
+  }
+
+  // فحص نسخة التطبيق لازم يروح للشبكة عشان يعرف فيه تحديث ولا لأ
+  if (url.search.indexOf('vcheck=') !== -1) {
+    e.respondWith(fetch(req).catch(function () {
+      return caches.match(req, { ignoreSearch: true }).then(function (hit) { return hit || degraded(req); });
     }));
     return;
   }
